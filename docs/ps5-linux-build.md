@@ -19,7 +19,7 @@ ZIG=/path/to/zig-0.17.0/zig scripts/build-ps5-linux.sh
 - Python `tests/test_suite.py --unit-only` は成功。
 - 既存amd64 Linuxコンテナで `--version`、`--help`、`info` が成功。認識したデバイスはllvmpipeであり、PS5実GPUの検証は未実施。
 - Macでの初回 `zig build test` は180成功、1スキップ、5失敗。5件はいずれもGGUF fixtureのファイル作成で失敗。`XDG_CACHE_HOME` を作業ディレクトリ内へ指定した再実行は185成功、1スキップ、0失敗。
-- Linux x86-64 DebugテストはQEMUでSIGSEGV。ネイティブARM64 LinuxのDebug版は185成功、1スキップ、0失敗。x86-64 ReleaseSafe版は検証中。
+- Linux x86-64 DebugテストはQEMUでSIGSEGV。ネイティブARM64 LinuxのDebug版と、QEMU上のx86-64 ReleaseSafe版はともに185成功、1スキップ、0失敗。SIGSEGV後に残ったDebugテスト専用コンテナは停止した。
 
 ## 実機への配置
 
