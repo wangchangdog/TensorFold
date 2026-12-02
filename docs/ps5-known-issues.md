@@ -10,7 +10,13 @@ PS5 OSのIP `192.168.11.65` はpingに応答し、SSHは接続拒否。保存済
 
 ユーザーが今回SSDが抜けていたことを確認した。ファイル未検出を示す状況と整合する。接続後の起動結果を確認する。
 
-SSD接続後のログでは `bzImage` と `initrd.img` の検出が成功した。後続の試行は `no free #SX stack page`、`REFUSED target page 0 ... before mutation`、`startup-AP carrier refused to arm (-2)` で停止している。最後の種類ではローダーがLinuxデータを準備済みと報告し、完全電源オフ後の再試行を要求した。ユーザーは直前の操作が通常の再起動だったと確認した。完全消灯からの起動結果は待機中。
+SSD接続後のログでは `bzImage` と `initrd.img` の検出が成功した。後続の試行は `no free #SX stack page`、`REFUSED target page 0 ... before mutation`、`startup-AP carrier refused to arm (-2)` で停止している。最後の種類ではローダーがLinuxデータを準備済みと報告し、完全電源オフ後の再試行を要求した。
+
+ユーザーが完全消灯してから電源を入れ直したことを確認後、既存ツールで1回送信した。SSDファイルの検出は成功したが `startup-AP carrier refused to arm (-2)` が再発した。単純な再起動不足という仮説では説明できない。追加送信は停止し、本体側で先に実行したpayload・起動アプリと版の確認を依頼中。
+
+現行上流 `hv_defeat_1160.c` の `arm_startup_carrier` では、例外処理構造の整合性チェック失敗に `-2` を返す。使用中の旧リリースに対応する同ファイルの取得は404で失敗し、現行実装とバイナリの一致は未確認。現行コードだけから使用中バイナリの失敗原因を断定しない。
+
+[現行上流のエラー条件](https://raw.githubusercontent.com/ps5-linux/ps5-linux-loader/main/source/hv_defeat_1160.c)
 
 このエラーはファイル準備中のものであり、ハイパーバイザー処理の失敗と断定した初期説明は訂正する。2026-10-26の既存記録にも同じエラーがあり、その後の成功記録があるが、原因を確定する証拠は残っていない。
 
