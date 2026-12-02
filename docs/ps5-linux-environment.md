@@ -1,6 +1,26 @@
 # PS5 Linux 環境調査（Phase 1）
 
-対象コミット: `7d42a02b7e4a`（2026-12-02）。この文書は TensorFold の実機測定値ではない。PS5 に接続した担当者が `scripts/probe-ps5-linux.sh` を実行してから、出力を根拠として更新する。
+対象エンジンコミット: `7d42a02b7e4a`。2026-12-02 18:12 JSTにPS5 LinuxへSSH接続し、環境プローブと未変更版の `info --device 0` を実行した。
+
+## 今回の実機観測
+
+| 項目 | 結果 |
+|---|---|
+| OS / kernel / ABI | Ubuntu 26.04.1 LTS / Linux 7.2.3 / x86_64、glibc 2.43 |
+| GPU / driver | AMD Cyan Skillfish、PCI 1002:13db、amdgpu |
+| Vulkanデバイス | AMD Custom Zen 2 (Oberon) (RADV GFX1013)、GPU0 |
+| Mesa / Vulkan | Mesa 26.0.8-1ubuntu0.3、device API 1.4.335、Loader 1.4.341 |
+| OSメモリ / swap | 約14 GiB、起動直後available約13 GiB、zram約7 GiB・使用0 |
+| DRM VRAM / GTT total | 536,870,912 / 7,568,859,136 bytes |
+| Vulkan device-local heap | size 5,403,820,032 bytes、budget 5,251,846,144 bytes、usage 0 |
+| Vulkan non-device-local heap | size 2,701,910,016 bytes、budget 2,625,925,120 bytes、usage 0 |
+| 最大単一割当 | 4 GiB |
+| SSD | 469 GiB、空き約462 GiB（モデル取得前） |
+| ツール | git・python3・vulkaninfoあり、zig・pkg-config・curlなし |
+
+heap budget/usageは初期プローブの瞬間値であり、ロード可能なモデルサイズを保証しない。GPU1はllvmpipeなので測定対象から除いた。`info --device 0`、続く `bench --device 0` は実AMD GPUを選択し成功した。
+
+限定探索でLinux側のGGUF/safetensorsは見つからなかった。llama.cpp候補の `ps5-linux-tools/.git/refs/heads/main` は単なるGit参照ファイルであり、実行可能なllama.cpp発見とは扱わない。完全生ログはローカル `.context/tf-ps5/ps5-probe-initial/` に保存した。
 
 ## 現状と既知の観測
 

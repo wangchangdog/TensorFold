@@ -1,0 +1,14 @@
+========================================================================
+TensorFold vulkan_tf GPU Device Info
+========================================================================
+GPU Name        : AMD Custom Zen 2 (Oberon) (RADV GFX1013)
+Vendor / Device : AMD (0x1002 / 0x13db)
+Vulkan API      : 1.4.335 (driver 0x6800008)
+Memory Topology : UMA=true | ReBAR=false | ExtHostMem=true (align=4096 B)
+VRAM / Heaps    : device_local=5.03 GiB | host_vis_local=5.03 GiB | host_cached=2.52 GiB | max_alloc=4.00 GiB
+Compute Caps    : subgroup=64 (ctrl=true, range=32..64) | BF16=false | ExecProps=true | RayQuery=true
+Hardware WMMA   : FP16xFP16+F32=false | FP16xFP16+F16=false | I8xI8+I32=false
+Queue Families  : compute=0 (queues=1) | transfer=shared | ts_period=10.000 ns
+VCN / Interop   : vdec=fam=1(q=1,h264=true,h265=true,av1=false) | venc=fam=2(q=1,h264=true,h265=true,av1=false) | ExtMemWin32=false
+XDNA / NPU      : none detected on host
+========================================================================

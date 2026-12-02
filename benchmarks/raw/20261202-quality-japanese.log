@@ -1,0 +1,4 @@
+GPUはGraphics Processing Unitの頭文字を取ったもので、グラフィックス処理を高速に処理するためのハードウェアです。
+==========
+Device: AMD Custom Zen 2 (Oberon) (RADV GFX1013) (arch=qwen2_dense, wmma=false, uma=true, qk4=197, tfq3=false, weights=1337.2 MiB, zero_copy=0.0 MiB)
+Load: 2808 ms | Prompt: 24 tok (589.6 tok/s, 40.7 ms) | Decode: 34 tok (161.5 tok/s, 204.3 ms)

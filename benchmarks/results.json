@@ -1,8 +1,649 @@
 {
   "schema_version": 1,
+  "created_at": "2026-12-02T09:22:27.549485+00:00",
   "engine": "TensorFold vulkan_tf",
-  "samples": [],
-  "comparisons": [],
+  "system_snapshot": "benchmarks/raw/20261202T091953Z_8483-system.txt",
+  "samples": [
+    {
+      "run_id": "20261202T091953Z_8483",
+      "prompt_len": 128,
+      "rep": 1,
+      "exit_code": 0,
+      "raw_log": "benchmarks/raw/20261202T091953Z_8483-pp128-r1.log",
+      "model": "models/qwen2.5-1.5b-instruct-q8_0.gguf",
+      "model_sha256": "d7efb072e7724d25048a4fda0a3e10b04bdef5d06b1403a1c93bd9f1240a63c8",
+      "binary": "/home/coro/tensorfold-runs/run-273IyOuf/engines/vulkan_tf/zig-out/bin/vulkan_tf",
+      "binary_sha256": "7f4efa45d6f5326ceef89557c8ca21d39c60ae6b3ce97a681cbb21b80d760589",
+      "extra_argv": [
+        "--device",
+        "0"
+      ],
+      "warmup": 8,
+      "tokens_requested": 128,
+      "load_ms": 2688.0,
+      "prefill": {
+        "tokens": 128,
+        "ms": 228.04,
+        "tokens_per_second": 561.3
+      },
+      "decode": {
+        "tokens": 128,
+        "ms": 812.16,
+        "tokens_per_second": 157.6
+      },
+      "device": "AMD Custom Zen 2 (Oberon) (RADV GFX1013) (arch=qwen2_dense, wmma=false, uma=true, qk4=197, tfq3=false)",
+      "weights": {
+        "mib": 1337.2,
+        "detail": "0.0 MiB zero-copy",
+        "load_ms": 2688.0,
+        "zero_copy_mib": 0.0
+      },
+      "status": "ok",
+      "source_raw_log": "/home/coro/tensorfold-runs/run-273IyOuf/benchmarks/raw/20261202T091953Z_8483-pp128-r1.log",
+      "model_revision": "91cad51170dc346986eccefdc2dd33a9da36ead9",
+      "engine_commit": "7d42a02b7e4a89bb0c8619c97e0444767fc799b5",
+      "input_quantization": "Q8_0",
+      "internal_packing": "QK4, 197 tensors reported",
+      "cache_state": "warm after initial generate; OS file cache not flushed"
+    },
+    {
+      "run_id": "20261202T091953Z_8483",
+      "prompt_len": 128,
+      "rep": 2,
+      "exit_code": 0,
+      "raw_log": "benchmarks/raw/20261202T091953Z_8483-pp128-r2.log",
+      "model": "models/qwen2.5-1.5b-instruct-q8_0.gguf",
+      "model_sha256": "d7efb072e7724d25048a4fda0a3e10b04bdef5d06b1403a1c93bd9f1240a63c8",
+      "binary": "/home/coro/tensorfold-runs/run-273IyOuf/engines/vulkan_tf/zig-out/bin/vulkan_tf",
+      "binary_sha256": "7f4efa45d6f5326ceef89557c8ca21d39c60ae6b3ce97a681cbb21b80d760589",
+      "extra_argv": [
+        "--device",
+        "0"
+      ],
+      "warmup": 8,
+      "tokens_requested": 128,
+      "load_ms": 2688.0,
+      "prefill": {
+        "tokens": 128,
+        "ms": 228.26,
+        "tokens_per_second": 560.8
+      },
+      "decode": {
+        "tokens": 128,
+        "ms": 812.28,
+        "tokens_per_second": 157.6
+      },
+      "device": "AMD Custom Zen 2 (Oberon) (RADV GFX1013) (arch=qwen2_dense, wmma=false, uma=true, qk4=197, tfq3=false)",
+      "weights": {
+        "mib": 1337.2,
+        "detail": "0.0 MiB zero-copy",
+        "load_ms": 2688.0,
+        "zero_copy_mib": 0.0
+      },
+      "status": "ok",
+      "source_raw_log": "/home/coro/tensorfold-runs/run-273IyOuf/benchmarks/raw/20261202T091953Z_8483-pp128-r2.log",
+      "model_revision": "91cad51170dc346986eccefdc2dd33a9da36ead9",
+      "engine_commit": "7d42a02b7e4a89bb0c8619c97e0444767fc799b5",
+      "input_quantization": "Q8_0",
+      "internal_packing": "QK4, 197 tensors reported",
+      "cache_state": "warm after initial generate; OS file cache not flushed"
+    },
+    {
+      "run_id": "20261202T091953Z_8483",
+      "prompt_len": 128,
+      "rep": 3,
+      "exit_code": 0,
+      "raw_log": "benchmarks/raw/20261202T091953Z_8483-pp128-r3.log",
+      "model": "models/qwen2.5-1.5b-instruct-q8_0.gguf",
+      "model_sha256": "d7efb072e7724d25048a4fda0a3e10b04bdef5d06b1403a1c93bd9f1240a63c8",
+      "binary": "/home/coro/tensorfold-runs/run-273IyOuf/engines/vulkan_tf/zig-out/bin/vulkan_tf",
+      "binary_sha256": "7f4efa45d6f5326ceef89557c8ca21d39c60ae6b3ce97a681cbb21b80d760589",
+      "extra_argv": [
+        "--device",
+        "0"
+      ],
+      "warmup": 8,
+      "tokens_requested": 128,
+      "load_ms": 2689.0,
+      "prefill": {
+        "tokens": 128,
+        "ms": 228.18,
+        "tokens_per_second": 561.0
+      },
+      "decode": {
+        "tokens": 128,
+        "ms": 812.1,
+        "tokens_per_second": 157.6
+      },
+      "device": "AMD Custom Zen 2 (Oberon) (RADV GFX1013) (arch=qwen2_dense, wmma=false, uma=true, qk4=197, tfq3=false)",
+      "weights": {
+        "mib": 1337.2,
+        "detail": "0.0 MiB zero-copy",
+        "load_ms": 2689.0,
+        "zero_copy_mib": 0.0
+      },
+      "status": "ok",
+      "source_raw_log": "/home/coro/tensorfold-runs/run-273IyOuf/benchmarks/raw/20261202T091953Z_8483-pp128-r3.log",
+      "model_revision": "91cad51170dc346986eccefdc2dd33a9da36ead9",
+      "engine_commit": "7d42a02b7e4a89bb0c8619c97e0444767fc799b5",
+      "input_quantization": "Q8_0",
+      "internal_packing": "QK4, 197 tensors reported",
+      "cache_state": "warm after initial generate; OS file cache not flushed"
+    },
+    {
+      "run_id": "20261202T091953Z_8483",
+      "prompt_len": 512,
+      "rep": 1,
+      "exit_code": 0,
+      "raw_log": "benchmarks/raw/20261202T091953Z_8483-pp512-r1.log",
+      "model": "models/qwen2.5-1.5b-instruct-q8_0.gguf",
+      "model_sha256": "d7efb072e7724d25048a4fda0a3e10b04bdef5d06b1403a1c93bd9f1240a63c8",
+      "binary": "/home/coro/tensorfold-runs/run-273IyOuf/engines/vulkan_tf/zig-out/bin/vulkan_tf",
+      "binary_sha256": "7f4efa45d6f5326ceef89557c8ca21d39c60ae6b3ce97a681cbb21b80d760589",
+      "extra_argv": [
+        "--device",
+        "0"
+      ],
+      "warmup": 8,
+      "tokens_requested": 128,
+      "load_ms": 2685.0,
+      "prefill": {
+        "tokens": 512,
+        "ms": 930.55,
+        "tokens_per_second": 550.2
+      },
+      "decode": {
+        "tokens": 128,
+        "ms": 922.81,
+        "tokens_per_second": 138.7
+      },
+      "device": "AMD Custom Zen 2 (Oberon) (RADV GFX1013) (arch=qwen2_dense, wmma=false, uma=true, qk4=197, tfq3=false)",
+      "weights": {
+        "mib": 1337.2,
+        "detail": "0.0 MiB zero-copy",
+        "load_ms": 2685.0,
+        "zero_copy_mib": 0.0
+      },
+      "status": "ok",
+      "source_raw_log": "/home/coro/tensorfold-runs/run-273IyOuf/benchmarks/raw/20261202T091953Z_8483-pp512-r1.log",
+      "model_revision": "91cad51170dc346986eccefdc2dd33a9da36ead9",
+      "engine_commit": "7d42a02b7e4a89bb0c8619c97e0444767fc799b5",
+      "input_quantization": "Q8_0",
+      "internal_packing": "QK4, 197 tensors reported",
+      "cache_state": "warm after initial generate; OS file cache not flushed"
+    },
+    {
+      "run_id": "20261202T091953Z_8483",
+      "prompt_len": 512,
+      "rep": 2,
+      "exit_code": 0,
+      "raw_log": "benchmarks/raw/20261202T091953Z_8483-pp512-r2.log",
+      "model": "models/qwen2.5-1.5b-instruct-q8_0.gguf",
+      "model_sha256": "d7efb072e7724d25048a4fda0a3e10b04bdef5d06b1403a1c93bd9f1240a63c8",
+      "binary": "/home/coro/tensorfold-runs/run-273IyOuf/engines/vulkan_tf/zig-out/bin/vulkan_tf",
+      "binary_sha256": "7f4efa45d6f5326ceef89557c8ca21d39c60ae6b3ce97a681cbb21b80d760589",
+      "extra_argv": [
+        "--device",
+        "0"
+      ],
+      "warmup": 8,
+      "tokens_requested": 128,
+      "load_ms": 2688.0,
+      "prefill": {
+        "tokens": 512,
+        "ms": 930.66,
+        "tokens_per_second": 550.1
+      },
+      "decode": {
+        "tokens": 128,
+        "ms": 922.09,
+        "tokens_per_second": 138.8
+      },
+      "device": "AMD Custom Zen 2 (Oberon) (RADV GFX1013) (arch=qwen2_dense, wmma=false, uma=true, qk4=197, tfq3=false)",
+      "weights": {
+        "mib": 1337.2,
+        "detail": "0.0 MiB zero-copy",
+        "load_ms": 2688.0,
+        "zero_copy_mib": 0.0
+      },
+      "status": "ok",
+      "source_raw_log": "/home/coro/tensorfold-runs/run-273IyOuf/benchmarks/raw/20261202T091953Z_8483-pp512-r2.log",
+      "model_revision": "91cad51170dc346986eccefdc2dd33a9da36ead9",
+      "engine_commit": "7d42a02b7e4a89bb0c8619c97e0444767fc799b5",
+      "input_quantization": "Q8_0",
+      "internal_packing": "QK4, 197 tensors reported",
+      "cache_state": "warm after initial generate; OS file cache not flushed"
+    },
+    {
+      "run_id": "20261202T091953Z_8483",
+      "prompt_len": 512,
+      "rep": 3,
+      "exit_code": 0,
+      "raw_log": "benchmarks/raw/20261202T091953Z_8483-pp512-r3.log",
+      "model": "models/qwen2.5-1.5b-instruct-q8_0.gguf",
+      "model_sha256": "d7efb072e7724d25048a4fda0a3e10b04bdef5d06b1403a1c93bd9f1240a63c8",
+      "binary": "/home/coro/tensorfold-runs/run-273IyOuf/engines/vulkan_tf/zig-out/bin/vulkan_tf",
+      "binary_sha256": "7f4efa45d6f5326ceef89557c8ca21d39c60ae6b3ce97a681cbb21b80d760589",
+      "extra_argv": [
+        "--device",
+        "0"
+      ],
+      "warmup": 8,
+      "tokens_requested": 128,
+      "load_ms": 2688.0,
+      "prefill": {
+        "tokens": 512,
+        "ms": 930.64,
+        "tokens_per_second": 550.2
+      },
+      "decode": {
+        "tokens": 128,
+        "ms": 922.28,
+        "tokens_per_second": 138.8
+      },
+      "device": "AMD Custom Zen 2 (Oberon) (RADV GFX1013) (arch=qwen2_dense, wmma=false, uma=true, qk4=197, tfq3=false)",
+      "weights": {
+        "mib": 1337.2,
+        "detail": "0.0 MiB zero-copy",
+        "load_ms": 2688.0,
+        "zero_copy_mib": 0.0
+      },
+      "status": "ok",
+      "source_raw_log": "/home/coro/tensorfold-runs/run-273IyOuf/benchmarks/raw/20261202T091953Z_8483-pp512-r3.log",
+      "model_revision": "91cad51170dc346986eccefdc2dd33a9da36ead9",
+      "engine_commit": "7d42a02b7e4a89bb0c8619c97e0444767fc799b5",
+      "input_quantization": "Q8_0",
+      "internal_packing": "QK4, 197 tensors reported",
+      "cache_state": "warm after initial generate; OS file cache not flushed"
+    },
+    {
+      "run_id": "20261202T091953Z_8483",
+      "prompt_len": 1024,
+      "rep": 1,
+      "exit_code": 0,
+      "raw_log": "benchmarks/raw/20261202T091953Z_8483-pp1024-r1.log",
+      "model": "models/qwen2.5-1.5b-instruct-q8_0.gguf",
+      "model_sha256": "d7efb072e7724d25048a4fda0a3e10b04bdef5d06b1403a1c93bd9f1240a63c8",
+      "binary": "/home/coro/tensorfold-runs/run-273IyOuf/engines/vulkan_tf/zig-out/bin/vulkan_tf",
+      "binary_sha256": "7f4efa45d6f5326ceef89557c8ca21d39c60ae6b3ce97a681cbb21b80d760589",
+      "extra_argv": [
+        "--device",
+        "0"
+      ],
+      "warmup": 8,
+      "tokens_requested": 128,
+      "load_ms": 2689.0,
+      "prefill": {
+        "tokens": 1024,
+        "ms": 1897.44,
+        "tokens_per_second": 539.7
+      },
+      "decode": {
+        "tokens": 128,
+        "ms": 1069.61,
+        "tokens_per_second": 119.7
+      },
+      "device": "AMD Custom Zen 2 (Oberon) (RADV GFX1013) (arch=qwen2_dense, wmma=false, uma=true, qk4=197, tfq3=false)",
+      "weights": {
+        "mib": 1337.2,
+        "detail": "0.0 MiB zero-copy",
+        "load_ms": 2689.0,
+        "zero_copy_mib": 0.0
+      },
+      "status": "ok",
+      "source_raw_log": "/home/coro/tensorfold-runs/run-273IyOuf/benchmarks/raw/20261202T091953Z_8483-pp1024-r1.log",
+      "model_revision": "91cad51170dc346986eccefdc2dd33a9da36ead9",
+      "engine_commit": "7d42a02b7e4a89bb0c8619c97e0444767fc799b5",
+      "input_quantization": "Q8_0",
+      "internal_packing": "QK4, 197 tensors reported",
+      "cache_state": "warm after initial generate; OS file cache not flushed"
+    },
+    {
+      "run_id": "20261202T091953Z_8483",
+      "prompt_len": 1024,
+      "rep": 2,
+      "exit_code": 0,
+      "raw_log": "benchmarks/raw/20261202T091953Z_8483-pp1024-r2.log",
+      "model": "models/qwen2.5-1.5b-instruct-q8_0.gguf",
+      "model_sha256": "d7efb072e7724d25048a4fda0a3e10b04bdef5d06b1403a1c93bd9f1240a63c8",
+      "binary": "/home/coro/tensorfold-runs/run-273IyOuf/engines/vulkan_tf/zig-out/bin/vulkan_tf",
+      "binary_sha256": "7f4efa45d6f5326ceef89557c8ca21d39c60ae6b3ce97a681cbb21b80d760589",
+      "extra_argv": [
+        "--device",
+        "0"
+      ],
+      "warmup": 8,
+      "tokens_requested": 128,
+      "load_ms": 2690.0,
+      "prefill": {
+        "tokens": 1024,
+        "ms": 1896.97,
+        "tokens_per_second": 539.8
+      },
+      "decode": {
+        "tokens": 128,
+        "ms": 1069.75,
+        "tokens_per_second": 119.7
+      },
+      "device": "AMD Custom Zen 2 (Oberon) (RADV GFX1013) (arch=qwen2_dense, wmma=false, uma=true, qk4=197, tfq3=false)",
+      "weights": {
+        "mib": 1337.2,
+        "detail": "0.0 MiB zero-copy",
+        "load_ms": 2690.0,
+        "zero_copy_mib": 0.0
+      },
+      "status": "ok",
+      "source_raw_log": "/home/coro/tensorfold-runs/run-273IyOuf/benchmarks/raw/20261202T091953Z_8483-pp1024-r2.log",
+      "model_revision": "91cad51170dc346986eccefdc2dd33a9da36ead9",
+      "engine_commit": "7d42a02b7e4a89bb0c8619c97e0444767fc799b5",
+      "input_quantization": "Q8_0",
+      "internal_packing": "QK4, 197 tensors reported",
+      "cache_state": "warm after initial generate; OS file cache not flushed"
+    },
+    {
+      "run_id": "20261202T091953Z_8483",
+      "prompt_len": 1024,
+      "rep": 3,
+      "exit_code": 0,
+      "raw_log": "benchmarks/raw/20261202T091953Z_8483-pp1024-r3.log",
+      "model": "models/qwen2.5-1.5b-instruct-q8_0.gguf",
+      "model_sha256": "d7efb072e7724d25048a4fda0a3e10b04bdef5d06b1403a1c93bd9f1240a63c8",
+      "binary": "/home/coro/tensorfold-runs/run-273IyOuf/engines/vulkan_tf/zig-out/bin/vulkan_tf",
+      "binary_sha256": "7f4efa45d6f5326ceef89557c8ca21d39c60ae6b3ce97a681cbb21b80d760589",
+      "extra_argv": [
+        "--device",
+        "0"
+      ],
+      "warmup": 8,
+      "tokens_requested": 128,
+      "load_ms": 2687.0,
+      "prefill": {
+        "tokens": 1024,
+        "ms": 1897.22,
+        "tokens_per_second": 539.7
+      },
+      "decode": {
+        "tokens": 128,
+        "ms": 1069.71,
+        "tokens_per_second": 119.7
+      },
+      "device": "AMD Custom Zen 2 (Oberon) (RADV GFX1013) (arch=qwen2_dense, wmma=false, uma=true, qk4=197, tfq3=false)",
+      "weights": {
+        "mib": 1337.2,
+        "detail": "0.0 MiB zero-copy",
+        "load_ms": 2687.0,
+        "zero_copy_mib": 0.0
+      },
+      "status": "ok",
+      "source_raw_log": "/home/coro/tensorfold-runs/run-273IyOuf/benchmarks/raw/20261202T091953Z_8483-pp1024-r3.log",
+      "model_revision": "91cad51170dc346986eccefdc2dd33a9da36ead9",
+      "engine_commit": "7d42a02b7e4a89bb0c8619c97e0444767fc799b5",
+      "input_quantization": "Q8_0",
+      "internal_packing": "QK4, 197 tensors reported",
+      "cache_state": "warm after initial generate; OS file cache not flushed"
+    },
+    {
+      "run_id": "20261202T091953Z_8483",
+      "prompt_len": 2048,
+      "rep": 1,
+      "exit_code": 0,
+      "raw_log": "benchmarks/raw/20261202T091953Z_8483-pp2048-r1.log",
+      "model": "models/qwen2.5-1.5b-instruct-q8_0.gguf",
+      "model_sha256": "d7efb072e7724d25048a4fda0a3e10b04bdef5d06b1403a1c93bd9f1240a63c8",
+      "binary": "/home/coro/tensorfold-runs/run-273IyOuf/engines/vulkan_tf/zig-out/bin/vulkan_tf",
+      "binary_sha256": "7f4efa45d6f5326ceef89557c8ca21d39c60ae6b3ce97a681cbb21b80d760589",
+      "extra_argv": [
+        "--device",
+        "0"
+      ],
+      "warmup": 8,
+      "tokens_requested": 128,
+      "load_ms": 2688.0,
+      "prefill": {
+        "tokens": 2048,
+        "ms": 3941.58,
+        "tokens_per_second": 519.6
+      },
+      "decode": {
+        "tokens": 128,
+        "ms": 1364.37,
+        "tokens_per_second": 93.8
+      },
+      "device": "AMD Custom Zen 2 (Oberon) (RADV GFX1013) (arch=qwen2_dense, wmma=false, uma=true, qk4=197, tfq3=false)",
+      "weights": {
+        "mib": 1337.2,
+        "detail": "0.0 MiB zero-copy",
+        "load_ms": 2688.0,
+        "zero_copy_mib": 0.0
+      },
+      "status": "ok",
+      "source_raw_log": "/home/coro/tensorfold-runs/run-273IyOuf/benchmarks/raw/20261202T091953Z_8483-pp2048-r1.log",
+      "model_revision": "91cad51170dc346986eccefdc2dd33a9da36ead9",
+      "engine_commit": "7d42a02b7e4a89bb0c8619c97e0444767fc799b5",
+      "input_quantization": "Q8_0",
+      "internal_packing": "QK4, 197 tensors reported",
+      "cache_state": "warm after initial generate; OS file cache not flushed"
+    },
+    {
+      "run_id": "20261202T091953Z_8483",
+      "prompt_len": 2048,
+      "rep": 2,
+      "exit_code": 0,
+      "raw_log": "benchmarks/raw/20261202T091953Z_8483-pp2048-r2.log",
+      "model": "models/qwen2.5-1.5b-instruct-q8_0.gguf",
+      "model_sha256": "d7efb072e7724d25048a4fda0a3e10b04bdef5d06b1403a1c93bd9f1240a63c8",
+      "binary": "/home/coro/tensorfold-runs/run-273IyOuf/engines/vulkan_tf/zig-out/bin/vulkan_tf",
+      "binary_sha256": "7f4efa45d6f5326ceef89557c8ca21d39c60ae6b3ce97a681cbb21b80d760589",
+      "extra_argv": [
+        "--device",
+        "0"
+      ],
+      "warmup": 8,
+      "tokens_requested": 128,
+      "load_ms": 2686.0,
+      "prefill": {
+        "tokens": 2048,
+        "ms": 3942.27,
+        "tokens_per_second": 519.5
+      },
+      "decode": {
+        "tokens": 128,
+        "ms": 1364.76,
+        "tokens_per_second": 93.8
+      },
+      "device": "AMD Custom Zen 2 (Oberon) (RADV GFX1013) (arch=qwen2_dense, wmma=false, uma=true, qk4=197, tfq3=false)",
+      "weights": {
+        "mib": 1337.2,
+        "detail": "0.0 MiB zero-copy",
+        "load_ms": 2686.0,
+        "zero_copy_mib": 0.0
+      },
+      "status": "ok",
+      "source_raw_log": "/home/coro/tensorfold-runs/run-273IyOuf/benchmarks/raw/20261202T091953Z_8483-pp2048-r2.log",
+      "model_revision": "91cad51170dc346986eccefdc2dd33a9da36ead9",
+      "engine_commit": "7d42a02b7e4a89bb0c8619c97e0444767fc799b5",
+      "input_quantization": "Q8_0",
+      "internal_packing": "QK4, 197 tensors reported",
+      "cache_state": "warm after initial generate; OS file cache not flushed"
+    },
+    {
+      "run_id": "20261202T091953Z_8483",
+      "prompt_len": 2048,
+      "rep": 3,
+      "exit_code": 0,
+      "raw_log": "benchmarks/raw/20261202T091953Z_8483-pp2048-r3.log",
+      "model": "models/qwen2.5-1.5b-instruct-q8_0.gguf",
+      "model_sha256": "d7efb072e7724d25048a4fda0a3e10b04bdef5d06b1403a1c93bd9f1240a63c8",
+      "binary": "/home/coro/tensorfold-runs/run-273IyOuf/engines/vulkan_tf/zig-out/bin/vulkan_tf",
+      "binary_sha256": "7f4efa45d6f5326ceef89557c8ca21d39c60ae6b3ce97a681cbb21b80d760589",
+      "extra_argv": [
+        "--device",
+        "0"
+      ],
+      "warmup": 8,
+      "tokens_requested": 128,
+      "load_ms": 2689.0,
+      "prefill": {
+        "tokens": 2048,
+        "ms": 3942.37,
+        "tokens_per_second": 519.5
+      },
+      "decode": {
+        "tokens": 128,
+        "ms": 1364.2,
+        "tokens_per_second": 93.8
+      },
+      "device": "AMD Custom Zen 2 (Oberon) (RADV GFX1013) (arch=qwen2_dense, wmma=false, uma=true, qk4=197, tfq3=false)",
+      "weights": {
+        "mib": 1337.2,
+        "detail": "0.0 MiB zero-copy",
+        "load_ms": 2689.0,
+        "zero_copy_mib": 0.0
+      },
+      "status": "ok",
+      "source_raw_log": "/home/coro/tensorfold-runs/run-273IyOuf/benchmarks/raw/20261202T091953Z_8483-pp2048-r3.log",
+      "model_revision": "91cad51170dc346986eccefdc2dd33a9da36ead9",
+      "engine_commit": "7d42a02b7e4a89bb0c8619c97e0444767fc799b5",
+      "input_quantization": "Q8_0",
+      "internal_packing": "QK4, 197 tensors reported",
+      "cache_state": "warm after initial generate; OS file cache not flushed"
+    },
+    {
+      "run_id": "20261202T091953Z_8483",
+      "prompt_len": 4096,
+      "rep": 1,
+      "exit_code": 0,
+      "raw_log": "benchmarks/raw/20261202T091953Z_8483-pp4096-r1.log",
+      "model": "models/qwen2.5-1.5b-instruct-q8_0.gguf",
+      "model_sha256": "d7efb072e7724d25048a4fda0a3e10b04bdef5d06b1403a1c93bd9f1240a63c8",
+      "binary": "/home/coro/tensorfold-runs/run-273IyOuf/engines/vulkan_tf/zig-out/bin/vulkan_tf",
+      "binary_sha256": "7f4efa45d6f5326ceef89557c8ca21d39c60ae6b3ce97a681cbb21b80d760589",
+      "extra_argv": [
+        "--device",
+        "0"
+      ],
+      "warmup": 8,
+      "tokens_requested": 128,
+      "load_ms": 2687.0,
+      "prefill": {
+        "tokens": 4096,
+        "ms": 8645.27,
+        "tokens_per_second": 473.8
+      },
+      "decode": {
+        "tokens": 128,
+        "ms": 1953.26,
+        "tokens_per_second": 65.5
+      },
+      "device": "AMD Custom Zen 2 (Oberon) (RADV GFX1013) (arch=qwen2_dense, wmma=false, uma=true, qk4=197, tfq3=false)",
+      "weights": {
+        "mib": 1337.2,
+        "detail": "0.0 MiB zero-copy",
+        "load_ms": 2687.0,
+        "zero_copy_mib": 0.0
+      },
+      "status": "ok",
+      "source_raw_log": "/home/coro/tensorfold-runs/run-273IyOuf/benchmarks/raw/20261202T091953Z_8483-pp4096-r1.log",
+      "model_revision": "91cad51170dc346986eccefdc2dd33a9da36ead9",
+      "engine_commit": "7d42a02b7e4a89bb0c8619c97e0444767fc799b5",
+      "input_quantization": "Q8_0",
+      "internal_packing": "QK4, 197 tensors reported",
+      "cache_state": "warm after initial generate; OS file cache not flushed"
+    },
+    {
+      "run_id": "20261202T091953Z_8483",
+      "prompt_len": 4096,
+      "rep": 2,
+      "exit_code": 0,
+      "raw_log": "benchmarks/raw/20261202T091953Z_8483-pp4096-r2.log",
+      "model": "models/qwen2.5-1.5b-instruct-q8_0.gguf",
+      "model_sha256": "d7efb072e7724d25048a4fda0a3e10b04bdef5d06b1403a1c93bd9f1240a63c8",
+      "binary": "/home/coro/tensorfold-runs/run-273IyOuf/engines/vulkan_tf/zig-out/bin/vulkan_tf",
+      "binary_sha256": "7f4efa45d6f5326ceef89557c8ca21d39c60ae6b3ce97a681cbb21b80d760589",
+      "extra_argv": [
+        "--device",
+        "0"
+      ],
+      "warmup": 8,
+      "tokens_requested": 128,
+      "load_ms": 2683.0,
+      "prefill": {
+        "tokens": 4096,
+        "ms": 8644.23,
+        "tokens_per_second": 473.8
+      },
+      "decode": {
+        "tokens": 128,
+        "ms": 1953.59,
+        "tokens_per_second": 65.5
+      },
+      "device": "AMD Custom Zen 2 (Oberon) (RADV GFX1013) (arch=qwen2_dense, wmma=false, uma=true, qk4=197, tfq3=false)",
+      "weights": {
+        "mib": 1337.2,
+        "detail": "0.0 MiB zero-copy",
+        "load_ms": 2683.0,
+        "zero_copy_mib": 0.0
+      },
+      "status": "ok",
+      "source_raw_log": "/home/coro/tensorfold-runs/run-273IyOuf/benchmarks/raw/20261202T091953Z_8483-pp4096-r2.log",
+      "model_revision": "91cad51170dc346986eccefdc2dd33a9da36ead9",
+      "engine_commit": "7d42a02b7e4a89bb0c8619c97e0444767fc799b5",
+      "input_quantization": "Q8_0",
+      "internal_packing": "QK4, 197 tensors reported",
+      "cache_state": "warm after initial generate; OS file cache not flushed"
+    },
+    {
+      "run_id": "20261202T091953Z_8483",
+      "prompt_len": 4096,
+      "rep": 3,
+      "exit_code": 0,
+      "raw_log": "benchmarks/raw/20261202T091953Z_8483-pp4096-r3.log",
+      "model": "models/qwen2.5-1.5b-instruct-q8_0.gguf",
+      "model_sha256": "d7efb072e7724d25048a4fda0a3e10b04bdef5d06b1403a1c93bd9f1240a63c8",
+      "binary": "/home/coro/tensorfold-runs/run-273IyOuf/engines/vulkan_tf/zig-out/bin/vulkan_tf",
+      "binary_sha256": "7f4efa45d6f5326ceef89557c8ca21d39c60ae6b3ce97a681cbb21b80d760589",
+      "extra_argv": [
+        "--device",
+        "0"
+      ],
+      "warmup": 8,
+      "tokens_requested": 128,
+      "load_ms": 2685.0,
+      "prefill": {
+        "tokens": 4096,
+        "ms": 8643.92,
+        "tokens_per_second": 473.9
+      },
+      "decode": {
+        "tokens": 128,
+        "ms": 1954.14,
+        "tokens_per_second": 65.5
+      },
+      "device": "AMD Custom Zen 2 (Oberon) (RADV GFX1013) (arch=qwen2_dense, wmma=false, uma=true, qk4=197, tfq3=false)",
+      "weights": {
+        "mib": 1337.2,
+        "detail": "0.0 MiB zero-copy",
+        "load_ms": 2685.0,
+        "zero_copy_mib": 0.0
+      },
+      "status": "ok",
+      "source_raw_log": "/home/coro/tensorfold-runs/run-273IyOuf/benchmarks/raw/20261202T091953Z_8483-pp4096-r3.log",
+      "model_revision": "91cad51170dc346986eccefdc2dd33a9da36ead9",
+      "engine_commit": "7d42a02b7e4a89bb0c8619c97e0444767fc799b5",
+      "input_quantization": "Q8_0",
+      "internal_packing": "QK4, 197 tensors reported",
+      "cache_state": "warm after initial generate; OS file cache not flushed"
+    }
+  ],
   "run_aborted": false,
-  "note": "PS5 実測は未取得。benchmark-ps5-linux.sh は既存 samples を保持して追記する。"
+  "comparisons": [],
+  "note": "Measured samples only. Incomplete parsing is retained and does not by itself fail the collector. A command failure stops later trials to protect a GPU that may be hung or out of memory.",
+  "source_system_snapshot": "/home/coro/tensorfold-runs/run-273IyOuf/benchmarks/raw/20261202T091953Z_8483-system.txt",
+  "environment": {
+    "os": "Ubuntu 26.04.1 LTS",
+    "kernel": "7.2.3",
+    "mesa": "26.0.8-1ubuntu0.3",
+    "vulkan_api": "1.4.335",
+    "gpu_pci": "1002:13db"
+  }
 }

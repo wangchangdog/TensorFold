@@ -1,0 +1,86 @@
+[
+  {
+    "name": "repeat-en",
+    "prompt": "Explain Vulkan in one sentence.",
+    "argv": [
+      "engines/vulkan_tf/zig-out/bin/vulkan_tf",
+      "generate",
+      "models/qwen2.5-1.5b-instruct-q8_0.gguf",
+      "--prompt",
+      "Explain Vulkan in one sentence.",
+      "--max-tokens",
+      "64",
+      "--max-context",
+      "512",
+      "--temp",
+      "0",
+      "--device",
+      "0"
+    ],
+    "exit_code": 0,
+    "raw_log": "benchmarks/raw/20261202-quality-repeat-en.log"
+  },
+  {
+    "name": "japanese",
+    "prompt": "日本語で、GPUとは何かを一文で説明してください。",
+    "argv": [
+      "engines/vulkan_tf/zig-out/bin/vulkan_tf",
+      "generate",
+      "models/qwen2.5-1.5b-instruct-q8_0.gguf",
+      "--prompt",
+      "日本語で、GPUとは何かを一文で説明してください。",
+      "--max-tokens",
+      "64",
+      "--max-context",
+      "512",
+      "--temp",
+      "0",
+      "--device",
+      "0"
+    ],
+    "exit_code": 0,
+    "raw_log": "benchmarks/raw/20261202-quality-japanese.log"
+  },
+  {
+    "name": "math",
+    "prompt": "Compute 12 * 13. Give only the integer answer.",
+    "argv": [
+      "engines/vulkan_tf/zig-out/bin/vulkan_tf",
+      "generate",
+      "models/qwen2.5-1.5b-instruct-q8_0.gguf",
+      "--prompt",
+      "Compute 12 * 13. Give only the integer answer.",
+      "--max-tokens",
+      "64",
+      "--max-context",
+      "512",
+      "--temp",
+      "0",
+      "--device",
+      "0"
+    ],
+    "exit_code": 0,
+    "raw_log": "benchmarks/raw/20261202-quality-math.log"
+  },
+  {
+    "name": "code",
+    "prompt": "Write a Python function add(a, b) that returns their sum. Return only code.",
+    "argv": [
+      "engines/vulkan_tf/zig-out/bin/vulkan_tf",
+      "generate",
+      "models/qwen2.5-1.5b-instruct-q8_0.gguf",
+      "--prompt",
+      "Write a Python function add(a, b) that returns their sum. Return only code.",
+      "--max-tokens",
+      "64",
+      "--max-context",
+      "512",
+      "--temp",
+      "0",
+      "--device",
+      "0"
+    ],
+    "exit_code": 0,
+    "raw_log": "benchmarks/raw/20261202-quality-code.log"
+  }
+]

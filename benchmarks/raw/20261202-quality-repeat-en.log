@@ -1,0 +1,4 @@
+Vulkan is a low-level graphics and compute API designed to replace OpenGL for modern GPUs.
+==========
+Device: AMD Custom Zen 2 (Oberon) (RADV GFX1013) (arch=qwen2_dense, wmma=false, uma=true, qk4=197, tfq3=false, weights=1337.2 MiB, zero_copy=0.0 MiB)
+Load: 2815 ms | Prompt: 15 tok (571.8 tok/s, 26.2 ms) | Decode: 18 tok (158.0 tok/s, 107.6 ms)

@@ -2,6 +2,14 @@
 
 対象ソース: `7d42a02b7e4a`。以下は `engines/vulkan_tf/src/gpu.zig` と生成SPIR-V実装を読んだ事前判定であり、PS5 Linuxの feature/property 測定結果ではない。実機では `probe` の生ログと `vulkan_tf info --device N` を併用する。
 
+## 2026-12-02の実機確認
+
+AMD GFX1013 / RADV 26.0.8 / Vulkan 1.4.335で、Buffer Device Address、Timeline Semaphore、FP16/Int8、Integer Dot Product、Synchronization2、Sparse buffer residency/aliasingのfeatureはtrueだった。Cooperative Matrix/WMMAとハードウェアBF16はTensorFoldで利用不可と判定された。
+
+subgroupの既定値は64だが、サイズ制御範囲は32〜64。`bench` の実際のGEMVとGQAパイプラインはsubgroupSize=32で生成され、CPU参照値比較に成功した。BF16 GEMVも既存の変換経路で成功している。計算キューfamily 0は1本で転送と共用、shared memory上限は65,536 bytes、maxStorageBufferRangeは4,294,967,295 bytes。
+
+未変更版 `bench --device 0` は0 failures。WMMA項目のスキップは既存フォールバックによる正常な分岐。Sparse KV、モデル全体のzero-copy、低ビットInklingはこの演算テストの範囲外である。
+
 | 機能 | 実装上の条件 | 実機での確認 | 未対応時の分類 |
 |---|---|---|---|
 | Vulkan 1.2 | loader/device とも最低 1.2 | API version | 追加実装が必要（起動不可） |

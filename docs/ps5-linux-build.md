@@ -10,7 +10,7 @@ Apple Silicon MacでZig 0.17.0を使い、Linux x86-64向け実行ファイル�
 ZIG=/path/to/zig-0.17.0/zig scripts/build-ps5-linux.sh
 ```
 
-出力は `engines/vulkan_tf/zig-out/bin/vulkan_tf` と `engines/vulkan_tf/zig-out/lib/libvulkantf.so`。実行ファイルはLinux x86-64 ELF、動的ローダーは `/lib64/ld-linux-x86-64.so.2`、確認した最大要求glibcシンボル版は2.28だった。PS5側のglibcとの照合はSSH接続後に行う。
+出力は `engines/vulkan_tf/zig-out/bin/vulkan_tf` と `engines/vulkan_tf/zig-out/lib/libvulkantf.so`。実行ファイルはLinux x86-64 ELF、動的ローダーは `/lib64/ld-linux-x86-64.so.2`、確認した最大要求glibcシンボル版は2.28だった。PS5のglibc 2.43で起動・実GPU演算を確認した。
 
 今回の実行ファイルSHA-256は `7f4efa45d6f5326ceef89557c8ca21d39c60ae6b3ce97a681cbb21b80d760589`、共有ライブラリは `7290be5fb917bad2936797747aa9bbfdeb941759f5ffd0d9ae9574c02313d21a`。
 
@@ -31,6 +31,10 @@ scripts/deploy-ps5-linux.sh /path/to/ssh_config ps5-linux-coro
 
 スクリプトはLinux x86-64を確認し、ユーザーのホームに新しい `tensorfold-runs/run-*` を作成する。転送後にSHA-256と `--version` を確認する。設定した接続先がPS5 OSのIPかUbuntuのIPかは、SSHのホスト鍵と `uname` で確認する。
 
+## 実機での初回検証
+
+2026-12-02に `~/tensorfold-runs/run-273IyOuf` へ配置し、全5ファイルのSHA-256照合と `--version` が成功した。未変更版で `info --device 0` と `bench --device 0` を実行し、AMD GFX1013を選択、演算比較は0 failuresで完了した。WMMA非対応の項目はスキップされ、SIMD経路が成功した。詳細は `ps5-benchmark.md`。
+
 ## 再開点
 
-PS5でUbuntuが起動した後、環境プローブ、`info`、`bench`、小型LLM、Inklingの順に実機検証する。ビルドの成功だけではGPU演算とモデルの互換性を判定できない。
+環境プローブ、`info`、`bench`、小型Qwenの生成と4Kまでの合成入力測定は実機で完了した。次はllama.cppとの比較、低ビットInklingの実装・検証へ進む。小型モデルの成功をInklingの互換性や品質と混同しない。

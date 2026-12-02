@@ -2,18 +2,19 @@
 
 ## 結論
 
+小型モデルの前段検証では、公式Qwen2.5-1.5B-Instruct Q8_0がPS5実GPUで文章生成と正常終了に成功した。revisionは `91cad51170dc346986eccefdc2dd33a9da36ead9`、サイズ1,894,532,128 bytes、SHA-256は `d7efb072e7724d25048a4fda0a3e10b04bdef5d06b1403a1c93bd9f1240a63c8`。実行時は `qwen2_dense`、重み1,338.3 MiB、QK4化197 tensors、zero-copy 0 MiBと報告された。Q8_0を全層そのまま実行した結果として比較しない。
+
 この作業ツリー（`7d42a02b7e4a89bb0c8619c97e0444767fc799b5`）では、ローカルにある
-Inkling-2-Mini の3本、およびPhase 6で指定された公開4候補を TensorFold Vulkan で実行できる
-根拠はない。いずれも
+Inkling-2-Mini の3本、およびPhase 6で指定された公開4候補の代表GGUFを TensorFold Vulkan で実行できる
+根拠はない。調査したファイルはいずれも
 `general.architecture=inkling2_loop` であり、TensorFold には48訪問の Inkling 専用ルーターが
 ある。しかし専門家テンソルに、同ルーターが入力として復号・QK4/QK3へ再パックできない
-`IQ*`、`MXFP4`、`NVFP4` が含まれる。したがって現状の実行可能性は **不可（実機未実行）**
+`Q1_0`、`Q2_0`、`IQ*`、`MXFP4`、`NVFP4` のいずれかが含まれる。したがって現状の実行可能性は **不可（実機未実行）**
 であり、PS5へ転送・ロードして確かめる段階には進まない。
 
 加えて、現行のInkling pack specは全24 layer・128 expertsをQK4/QK4_128へ展開する。公開4候補の
 GGUF directoryから読んだ固定形状にこの式を適用すると、量子化型をすべて受理できたとしても、
-重みだけで **14,643,514,368 byte（13.64 GiB）** になる。PS5LM が記録する11.4 GiB級の共有
-device heapより大きい。ただし、この値はPS5ネイティブ環境の過去の観測であり、今回のPS5 Linuxのheap budgetは未取得である。Linuxでの収容可否は実測後に判定する。
+重みだけで **14,643,514,368 byte（13.64 GiB）** になる。今回のPS5 Linuxの初期device-local heap budgetは約4.89 GiBであり、この再パック形式でdevice-localへ常駐させる予算はない。
 
 これはPS5LM/llama.cpp が同じモデルを動かせないという意味ではない。PS5LM のピンした
 llama.cpp（`d2bceda3d`）は Vulkan の `IQ1_S`、`IQ2_XXS`、`IQ2_XS`、`IQ2_S`、`IQ4_NL`

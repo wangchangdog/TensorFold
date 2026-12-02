@@ -1,0 +1,4 @@
+Device   : AMD Custom Zen 2 (Oberon) (RADV GFX1013) (arch=qwen2_dense, wmma=false, uma=true, qk4=197, tfq3=false)
+Weights  : 1337.2 MiB (0.0 MiB zero-copy) loaded in 2689 ms
+Prefill  : 128 tok in 228.18 ms (561.0 tok/s)
+Decode   : 128 tok in 812.10 ms (157.6 tok/s, 6.34 ms/tok, last_tok=35)

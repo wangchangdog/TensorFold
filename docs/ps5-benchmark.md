@@ -1,6 +1,47 @@
 # PS5 Linux ベンチマーク手順
 
-このページは PS5 Linux 上の `vulkan_tf` を測るための手順であり、測定値そのものではありません。現時点でこの worktree には PS5 実測の結果を同梱していません。TensorFold の他機種の README にある値や既存 PS5LM の値を、PS5 Linux 上の TensorFold の結果として転記してはいけません。
+このページにはPS5 Linux上の実機演算テストと、今後のモデル測定手順を記録します。他機種の値や既存PS5LMの値を、この実機測定へ混在させません。
+
+## 初回GPU演算テスト
+
+2026-12-02、未変更エンジン `7d42a02b7e4a` の `vulkan_tf bench --device 0` をAMD GFX1013 / Mesa 26.0.8上で1回実行し、exit 0、0 failuresを確認しました。WMMA非対応の項目はスキップです。これはモデル推論速度ではありません。
+
+| 演算 | 実測時間 | CPU参照との最大誤差 |
+|---|---:|---:|
+| FP16 GEMV 8192×8192 | 0.347 ms | 2.03e-6 |
+| BF16 GEMV 8192×8192 | 0.349 ms | 2.86e-6 |
+| QK4 GEMV 8192×8192 | 0.242 ms | 2.86e-6 |
+| TFQ3 + FWHT-128 GEMV | 0.246 ms | 1.43e-6 |
+| SIMD FP16 GEMM 2048³ | 8.902 ms | 7.63e-6 |
+| GQA decode Wave32 | 0.044 ms | 1.30e-8 |
+
+RMSNorm、SwiGLU、RoPE/KV/GQA、GDN、GPU ArgmaxもPASSでした。生ログ: `benchmarks/raw/20261202-ps5-kernel-bench.log`。モデルのPrefill/Decode、複数反復、llama.cpp比較は別途測定します。
+
+## 小型Qwenモデルの実測
+
+公式Qwen2.5-1.5B-Instruct Q8_0、revision `91cad51170dc346986eccefdc2dd33a9da36ead9`。モデルのSHA-256は `ps5-model-compatibility.md` と各sampleに記録しています。入力GGUFはQ8_0ですが、実行器は197 tensorsをQK4へ再パックし、warmロード時の重みは1,337.2 MiB、zero-copyは0 MiBでした。
+
+同じAMD GPUで各入力長を3回、warmup 8、decode 128 tokens、draftなしで実行しました。以下は3回の算術平均で、全15回がexit 0、生成数128でした。`model-bench` は合成入力なので長文理解の品質テストとは区別します。
+
+| 入力tokens | Prefill tok/s | Decode tok/s |
+|---:|---:|---:|
+| 128 | 561.03 | 157.60 |
+| 512 | 550.17 | 138.77 |
+| 1024 | 539.73 | 119.70 |
+| 2048 | 519.53 | 93.80 |
+| 4096 | 473.83 | 65.50 |
+
+初回文章生成のloadは4,951 ms、同じ英文を新しいプロセスで再実行したloadは2,815 msでした。OSのファイルキャッシュを消しておらず、厳密なcold/warm比較ではありません。15試行は初回生成後のwarm条件です。重み以外のGPU使用量・システムRSSのピークは未測定です。
+
+短い品質確認では、英語の再実行が同じ本文、日本語の説明、`12 * 13`への`156`、Pythonの加算関数を確認しました。いずれもgreedy、max-context 512、max-tokens 64、exit 0です。これら4件を品質ベンチマーク全体の成績には一般化しません。llama.cppの同条件比較とlogits照合は未実施です。
+
+結果: `benchmarks/results.json`、`benchmarks/results.csv`、対応する `benchmarks/raw/`。再現コマンド:
+
+```sh
+XDG_CACHE_HOME="$PWD/cache" BENCHMARK_EXTRA_ARGS='--device 0' \
+  BENCHMARK_TIMEOUT_SECONDS=180 \
+  sh scripts/benchmark-ps5-linux.sh models/qwen2.5-1.5b-instruct-q8_0.gguf
+```
 
 ## 収集方法
 

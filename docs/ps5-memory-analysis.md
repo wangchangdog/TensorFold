@@ -1,6 +1,14 @@
 # PS5 UMA / Vulkan メモリ分析
 
-対象ソース: `7d42a02b7e4a`。実測値は未取得である。
+対象ソース: `7d42a02b7e4a`。2026-12-02に初期実機値を取得した。
+
+## 初期実測
+
+AMD GPUのdevice-local heapは5.03 GiB、budgetは約4.89 GiB。non-device-local heapは2.52 GiB、budgetは約2.45 GiB。両usageはプローブ時0だった。DRMのVRAM totalは512 MiB、GTT totalは約7.05 GiBであり、Vulkanのheap値とは異なる。OSのMemTotal約14.1 GiBを単純にGPU予算として扱わない。
+
+TensorFoldはUMA=true、external host memory import対応、最大単一割当4 GiBと判定した。256 KiBの外部host memory importを用いたGPU演算テストは成功した。ただし、モデル全体のzero-copy、ピークメモリ削減、6〜8GBモデルの実行を証明するものではない。
+
+この初期budgetでは約13.64 GiBのQK4重みをdevice-localへ常駐させる計画は成立しない。低ビット保持経路やhost importの検証が必要になる。OS・Mesa・起動設定は変更していない。
 
 ## 分けて記録する数値
 
