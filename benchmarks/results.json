@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "engine": "TensorFold vulkan_tf",
+  "samples": [],
+  "comparisons": [],
+  "run_aborted": false,
+  "note": "PS5 実測は未取得。benchmark-ps5-linux.sh は既存 samples を保持して追記する。"
+}
