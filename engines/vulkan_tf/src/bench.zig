@@ -284,6 +284,8 @@ pub fn runBenchEx(a: std.mem.Allocator, ctx: *gpu.Context, dump_isa: bool) !u8 {
     if (!try verifyTransformerOps(a, ctx, p_gqa_dec)) failures += 1;
     if (!try benchGqaDecodeAttn(a, ctx, p_gqa_dec, 8, 2, 256, 512)) failures += 1;
 
+    if (!try @import("bench_inkling_lowbit.zig").run(a, ctx)) failures += 1;
+
     // 10. Live RDNA ISA + VGPR/SGPR/LDS disassembly dump.
     dumpIsaSection(a, ctx, p_gemv_q4, p_gemv_f16, p_wmma_nt, p_wmma_q4, p_wmma_qk4_m16, p_gqa_dec, dump_isa);
 

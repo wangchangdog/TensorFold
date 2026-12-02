@@ -148,6 +148,120 @@ fn emitSitu(b: *Builder, g: u32, u: u32) u32 {
     return b.fmul(g_term, u_term);
 }
 
+// GGML Q1_0/Q2_0 retain their 18-byte blocks, including the FP16 scale.
+// Byte loads avoid over-reading the final block and require no padding.
+fn loadLowbit(b: *Builder, row_base: u32, k: u32, comptime bits: u32) u32 {
+    const block_shift = if (bits == 1) 7 else 6;
+    const byte_shift = if (bits == 1) 3 else 2;
+    const block = b.shr32(k, b.constU32(block_shift));
+    const base = b.addrOff(row_base, b.mulU64(b.u32ToU64(block), b.constU64(18)));
+    const within = b.and32(k, b.constU32((1 << block_shift) - 1));
+    const byte_off = b.uadd(b.constU32(2), b.shr32(within, b.constU32(byte_shift)));
+    const byte = b.uConvert(b.typeU32(), b.loadU8(b.addrOff(base, b.u32ToU64(byte_off))));
+    const shift = b.umul(b.and32(within, b.constU32((1 << byte_shift) - 1)), b.constU32(bits));
+    const q = b.uToF(b.typeF32(), b.and32(b.shr32(byte, shift), b.constU32((1 << bits) - 1)));
+    const v = if (bits == 1) b.fsub(b.fmul(q, b.constF32(2)), b.constF32(1)) else b.fsub(q, b.constF32(1));
+    return b.fmul(b.loadF16AsF32(base), v);
+}
+
+// Same slots and output layout as the QK4 GU kernel. One output per wave.
+pub fn buildInk2MoeGuSituLowbit(a: std.mem.Allocator, comptime bits: u32) ![]u32 {
+    if (bits != 1 and bits != 2) @compileError("Expected Q1_0 or Q2_0");
+    var b = Builder.init(a, 32, 4, 1);
+    defer b.deinit();
+    const x = b.loadSlot(0);
+    const w = b.loadSlot(1);
+    const ids = b.loadSlot(2);
+    const out = b.loadSlot(3);
+    const rows = b.loadSlotU32Lo(4);
+    const h = b.loadSlotU32Hi(4);
+    const i = b.loadSlotU32Lo(5);
+    const topk = b.loadSlotU32Hi(5);
+    const lane = b.localIdX();
+    const r = b.uadd(b.umul(b.workgroupIdX(), b.constU32(4)), b.localIdY());
+    const slot = b.workgroupIdY();
+    const row = b.workgroupIdZ();
+    const oob = b.ifBegin(b.logicalOr(b.uGe(r, i), b.logicalOr(b.uGe(slot, topk), b.uGe(row, rows))));
+    b.ret();
+    b.ifEnd(oob);
+    const idx = b.uadd(b.umul(row, topk), slot);
+    const expert = b.loadU32(b.addrU32(ids, idx));
+    const stride = b.mulU64(b.u32ToU64(b.shr32(h, b.constU32(if (bits == 1) 7 else 6))), b.constU64(18));
+    const wr = b.uadd(b.umul(expert, b.umul(i, b.constU32(2))), r);
+    const gate = b.addrOff(w, b.mulU64(b.u32ToU64(wr), stride));
+    const up = b.addrOff(gate, b.mulU64(b.u32ToU64(i), stride));
+    const xr = b.addr2D(x, row, h, b.constU32(0), 2);
+    const ag = b.declVarInit(b.typeF32(), b.constF32(0));
+    const au = b.declVarInit(b.typeF32(), b.constF32(0));
+    const kv = b.declVarInit(b.typeU32(), lane);
+    const lp = b.loopBegin();
+    const k = b.loadVar(kv, b.typeU32());
+    loopCondDontUnroll(&b, lp, b.uLt(k, h));
+    const xv = b.loadF32(b.addrF32(xr, k));
+    b.storeVar(ag, b.fma(loadLowbit(&b, gate, k, bits), xv, b.loadVar(ag, b.typeF32())));
+    b.storeVar(au, b.fma(loadLowbit(&b, up, k, bits), xv, b.loadVar(au, b.typeF32())));
+    b.loopContinue(lp);
+    b.storeVar(kv, b.uadd(b.loadVar(kv, b.typeU32()), b.constU32(32)));
+    b.loopEnd(lp);
+    const gv = reduceWave32(&b, b.loadVar(ag, b.typeF32()));
+    const uv = reduceWave32(&b, b.loadVar(au, b.typeF32()));
+    const first = b.ifBegin(b.iEqual(lane, b.constU32(0)));
+    b.storeF32(b.addr2D(out, idx, i, r, 2), emitSitu(&b, gv, uv));
+    b.ifEnd(first);
+    return try b.finish();
+}
+
+// Same slots as the QK4 down kernel; grid=(ceil(H/4), rows, 1).
+pub fn buildInk2MoeDownCombineLowbit(a: std.mem.Allocator, comptime bits: u32) ![]u32 {
+    if (bits != 1 and bits != 2) @compileError("Expected Q1_0 or Q2_0");
+    var b = Builder.init(a, 32, 4, 1);
+    defer b.deinit();
+    const act = b.loadSlot(0);
+    const w = b.loadSlot(1);
+    const ids = b.loadSlot(2);
+    const rw = b.loadSlot(3);
+    const out = b.loadSlot(4);
+    const rows = b.loadSlotU32Lo(5);
+    const h = b.loadSlotU32Hi(5);
+    const i = b.loadSlotU32Lo(6);
+    const topk = b.loadSlotU32Hi(6);
+    const lane = b.localIdX();
+    const r = b.uadd(b.umul(b.workgroupIdX(), b.constU32(4)), b.localIdY());
+    const row = b.workgroupIdY();
+    const oob = b.ifBegin(b.logicalOr(b.uGe(r, h), b.uGe(row, rows)));
+    b.ret();
+    b.ifEnd(oob);
+    const stride = b.mulU64(b.u32ToU64(b.shr32(i, b.constU32(if (bits == 1) 7 else 6))), b.constU64(18));
+    const sum = b.declVarInit(b.typeF32(), b.constF32(0));
+    const sv = b.declVarInit(b.typeU32(), b.constU32(0));
+    const slots = b.loopBegin();
+    const s = b.loadVar(sv, b.typeU32());
+    loopCondDontUnroll(&b, slots, b.uLt(s, topk));
+    const idx = b.uadd(b.umul(row, topk), s);
+    const expert = b.loadU32(b.addrU32(ids, idx));
+    const wr = b.uadd(b.umul(expert, h), r);
+    const weights = b.addrOff(w, b.mulU64(b.u32ToU64(wr), stride));
+    const xr = b.addr2D(act, idx, i, b.constU32(0), 2);
+    const acc = b.declVarInit(b.typeF32(), b.constF32(0));
+    const kv = b.declVarInit(b.typeU32(), lane);
+    const lp = b.loopBegin();
+    const k = b.loadVar(kv, b.typeU32());
+    loopCondDontUnroll(&b, lp, b.uLt(k, i));
+    b.storeVar(acc, b.fma(loadLowbit(&b, weights, k, bits), b.loadF32(b.addrF32(xr, k)), b.loadVar(acc, b.typeF32())));
+    b.loopContinue(lp);
+    b.storeVar(kv, b.uadd(b.loadVar(kv, b.typeU32()), b.constU32(32)));
+    b.loopEnd(lp);
+    const dot = reduceWave32(&b, b.loadVar(acc, b.typeF32()));
+    b.storeVar(sum, b.fma(dot, b.loadF32(b.addrF32(rw, idx)), b.loadVar(sum, b.typeF32())));
+    b.loopContinue(slots);
+    b.storeVar(sv, b.uadd(b.loadVar(sv, b.typeU32()), b.constU32(1)));
+    b.loopEnd(slots);
+    const first = b.ifBegin(b.iEqual(lane, b.constU32(0)));
+    b.storeF32(b.addr2D(out, row, h, r, 2), b.loadVar(sum, b.typeF32()));
+    b.ifEnd(first);
+    return try b.finish();
+}
+
 fn extractNibbleF32(b: *Builder, word: u32, nibble_idx: u32) u32 {
     const tu32 = b.typeU32();
     const q = if (nibble_idx == 0)

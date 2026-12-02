@@ -80,6 +80,19 @@ fn prefillChunkRows(value: ?[]const u8) !u32 {
     };
 }
 
+fn executionChunkRows(requested: u32, raw_experts: bool) u32 {
+    // Direct lowbit GEMV has no batched expert tiling. Bound one submission
+    // instead of extending the driver's watchdog or changing token order.
+    return if (raw_experts) @min(requested, 32) else requested;
+}
+
+test "raw lowbit prefill bounds submissions without changing packed models" {
+    try std.testing.expectEqual(@as(u32, 32), executionChunkRows(2048, true));
+    try std.testing.expectEqual(@as(u32, 32), executionChunkRows(8192, true));
+    try std.testing.expectEqual(@as(u32, 16), executionChunkRows(16, true));
+    try std.testing.expectEqual(@as(u32, 2048), executionChunkRows(2048, false));
+}
+
 test "inkling2 prefill chunk rows accept supported scratch layouts" {
     try std.testing.expectEqual(@as(u32, 2048), try prefillChunkRows(null));
     try std.testing.expectEqual(@as(u32, 4096), try prefillChunkRows("4096"));
@@ -1237,6 +1250,8 @@ const LayerWeights = struct {
     o: BufferRef = .{},
     gu_exps: BufferRef = .{},
     down_exps: BufferRef = .{},
+    gu_lowbit: u8 = 0,
+    down_lowbit: u8 = 0,
 
     attn_res_query: BufferRef = .{},
     ffn_res_query: BufferRef = .{},
@@ -1264,6 +1279,9 @@ const Inkling2Weights = struct {
     ctx: *gpu.Context,
     p_cache: ?pack_cache.PackCache = null,
     bufs: std.ArrayList(Buffer) = .empty,
+    // Imported host allocations must outlive their Vulkan buffers.
+    raw_hosts: std.ArrayList([]u8) = .empty,
+    raw_expert_bytes: usize = 0,
     weight_bytes: usize = 0,
     model_fingerprint: u64 = 0,
     cache_hit: bool = false,
@@ -1287,6 +1305,8 @@ const Inkling2Weights = struct {
         }
         for (self.bufs.items) |b| self.ctx.freeBuffer(b);
         self.bufs.deinit(self.a);
+        for (self.raw_hosts.items) |host| self.a.free(host);
+        self.raw_hosts.deinit(self.a);
     }
 
     fn allocWeightBuf(self: *Inkling2Weights, len: usize) !Buffer {
@@ -1295,6 +1315,28 @@ const Inkling2Weights = struct {
         try self.bufs.append(self.a, b);
         self.weight_bytes += b.len;
         return b;
+    }
+
+    fn loadRawExpert(self: *Inkling2Weights, gf: *gguf.GgufFile, t: gguf.TensorInfo) !BufferRef {
+        if (!self.ctx.caps.is_uma or !self.ctx.caps.has_ext_host_mem) return error.UnsupportedLowbitMemory;
+        const len: usize = std.math.cast(usize, t.byte_len) orelse return error.OutOfMemory;
+        const alignment: usize = @intCast(@max(self.ctx.caps.min_host_ptr_align, 4096));
+        const padded = std.mem.alignForward(usize, len, alignment);
+        if (self.ctx.caps.max_alloc_bytes > 0 and padded > self.ctx.caps.max_alloc_bytes) return error.OutOfMemory;
+        const host = try self.a.alloc(u8, try std.math.add(usize, padded, alignment - 1));
+        errdefer self.a.free(host);
+        const off = std.mem.alignForward(usize, @intFromPtr(host.ptr), alignment) - @intFromPtr(host.ptr);
+        const data = host[off..][0..padded];
+        try gf.readTensorRawSlice(t, 0, data[0..len]);
+        @memset(data[len..], 0);
+        const buffer = self.ctx.tryAllocBufferNoCopy(data.ptr, data.len) orelse return error.UnsupportedLowbitMemory;
+        errdefer self.ctx.freeBuffer(buffer);
+        try self.raw_hosts.ensureUnusedCapacity(self.a, 1);
+        try self.bufs.append(self.a, buffer);
+        self.raw_hosts.appendAssumeCapacity(host);
+        self.weight_bytes += buffer.len;
+        self.raw_expert_bytes += buffer.len;
+        return buffer.view(0);
     }
 
     fn assignPackedRef(self: *Inkling2Weights, sp: PackSpec, ref: BufferRef) void {
@@ -1352,10 +1394,46 @@ const Inkling2Weights = struct {
         }
         errdefer w.deinit();
 
-        const specs = buildPackSpecs(vocab_size, use_tfq3);
+        // Filter raw experts before allocating any QK4/QK3 packing slabs.
+        // The ordinary cache format does not describe raw GGML experts.
+        var all_specs = buildPackSpecs(vocab_size, use_tfq3);
+        var spec_count: usize = 0;
+        for (all_specs) |sp| {
+            if (sp.kind == .layer_gu_exps or sp.kind == .layer_down_exps) {
+                var name_buf: [96]u8 = undefined;
+                const gu = sp.kind == .layer_gu_exps;
+                const name = try std.fmt.bufPrint(&name_buf, "blk.{d}.ffn_{s}_exps.weight", .{ sp.layer, if (gu) "gate_up" else "down" });
+                const t = try requireTensor(&gf, name);
+                const bits: u8 = switch (t.ggml_type) {
+                    .q1_0 => 1,
+                    .q2_0 => 2,
+                    else => 0,
+                };
+                if (bits != 0) {
+                    if (t.n_dims != 3 or t.dims[0] != (if (gu) HIDDEN_SIZE else FFN_INTERMEDIATE) or
+                        t.dims[1] != (if (gu) 2 * FFN_INTERMEDIATE else HIDDEN_SIZE) or t.dims[2] != NUM_EXPERTS) return error.InvalidConfig;
+                    const ref = try w.loadRawExpert(&gf, t);
+                    if (gu) {
+                        w.layers[sp.layer].gu_lowbit = bits;
+                        w.layers[sp.layer].gu_exps = ref;
+                    } else {
+                        w.layers[sp.layer].down_lowbit = bits;
+                        w.layers[sp.layer].down_exps = ref;
+                    }
+                    continue;
+                }
+            }
+            all_specs[spec_count] = sp;
+            spec_count += 1;
+        }
+        for (w.layers) |lw| {
+            // A partially raw layer would need separate dispatch paths.
+            if ((lw.gu_lowbit == 0) != (lw.down_lowbit == 0)) return error.UnsupportedGgmlType;
+        }
+        const specs = all_specs[0..spec_count];
         const fp = computeFingerprintFor(gguf_path, gf.fileSize(), vocab_size, unpadded_vocab, use_tfq3);
         w.model_fingerprint = fp;
-        const cache_disabled = pack_cache.isDisabled();
+        const cache_disabled = pack_cache.isDisabled() or w.raw_expert_bytes != 0;
         var cache_path_opt: ?[]u8 = null;
         defer if (cache_path_opt) |p| a.free(p);
         if (!cache_disabled) {
@@ -1365,7 +1443,7 @@ const Inkling2Weights = struct {
         if (cache_path_opt) |cpath| {
             if (pack_cache.PackCache.tryLoadPath(a, ctx, cpath, fp, false)) |loaded| {
                 var pc = loaded;
-                if (w.tryBindPackCache(&pc, &specs)) {
+                if (w.tryBindPackCache(&pc, specs)) {
                     w.weight_bytes += pc.total_bytes;
                     w.p_cache = pc;
                     w.cache_hit = true;
@@ -1376,10 +1454,14 @@ const Inkling2Weights = struct {
         }
 
         if (!w.cache_hit) {
-            try w.packAndUploadQuantized(&gf, &specs, fp, cache_path_opt);
+            try w.packAndUploadQuantized(&gf, specs, fp, cache_path_opt);
         }
 
         try w.loadSmallTensors(&gf);
+        if (w.raw_expert_bytes != 0) {
+            var msg: [192]u8 = undefined;
+            os.writeStderr(try std.fmt.bufPrint(&msg, "Inkling raw Q1/Q2 experts: {d} bytes imported without a GPU copy; total weights: {d} bytes; packed cache disabled\n", .{ w.raw_expert_bytes, w.weight_bytes }));
+        }
         return w;
     }
 
@@ -1729,6 +1811,10 @@ const Pipelines = struct {
     router_topk: Pipeline = .{},
     moe_gu_situ: ?Pipeline = null,
     moe_down_combine: ?Pipeline = null,
+    moe_gu_q1: ?Pipeline = null,
+    moe_gu_q2: ?Pipeline = null,
+    moe_down_q1: ?Pipeline = null,
+    moe_down_q2: ?Pipeline = null,
     moe_bucket_build: ?Pipeline = null,
     moe_bucket_build_tiled: ?Pipeline = null,
     moe_bucket_par_hist: ?Pipeline = null,
@@ -1815,9 +1901,15 @@ const Pipelines = struct {
         return ctx.createPipeline(spv_words, name, wave32) catch null;
     }
 
-    fn compile(a: std.mem.Allocator, ctx: *gpu.Context, want_wmma: bool, use_tfq3: bool) !Pipelines {
+    fn compile(a: std.mem.Allocator, ctx: *gpu.Context, want_wmma: bool, use_tfq3: bool, raw_experts: bool) !Pipelines {
         var p = Pipelines{ .ctx = ctx };
         errdefer p.deinit();
+        if (raw_experts) {
+            p.moe_gu_q1 = try create(a, ctx, try kink2.buildInk2MoeGuSituLowbit(a, 1), "ink2_moe_gu_q1", true);
+            p.moe_gu_q2 = try create(a, ctx, try kink2.buildInk2MoeGuSituLowbit(a, 2), "ink2_moe_gu_q2", true);
+            p.moe_down_q1 = try create(a, ctx, try kink2.buildInk2MoeDownCombineLowbit(a, 1), "ink2_moe_down_q1", true);
+            p.moe_down_q2 = try create(a, ctx, try kink2.buildInk2MoeDownCombineLowbit(a, 2), "ink2_moe_down_q2", true);
+        }
 
         p.embed_norm = try create(a, ctx, try kink2.buildInk2EmbedNorm(a), "ink2_embed_norm", false);
         p.attn_res = try create(a, ctx, try kink2.buildInk2AttnRes(a), "ink2_attn_res", false);
@@ -2038,6 +2130,10 @@ const Pipelines = struct {
         self.ctx.destroyPipeline(self.router_topk);
         if (self.moe_gu_situ) |x| self.ctx.destroyPipeline(x);
         if (self.moe_down_combine) |x| self.ctx.destroyPipeline(x);
+        if (self.moe_gu_q1) |x| self.ctx.destroyPipeline(x);
+        if (self.moe_gu_q2) |x| self.ctx.destroyPipeline(x);
+        if (self.moe_down_q1) |x| self.ctx.destroyPipeline(x);
+        if (self.moe_down_q2) |x| self.ctx.destroyPipeline(x);
         if (self.moe_bucket_build) |x| self.ctx.destroyPipeline(x);
         if (self.moe_bucket_build_tiled) |x| self.ctx.destroyPipeline(x);
         if (self.moe_bucket_par_hist) |x| self.ctx.destroyPipeline(x);
@@ -2458,12 +2554,13 @@ pub const Inkling2Model = struct {
     }
 
     pub fn initEx(a: std.mem.Allocator, ctx: *gpu.Context, gguf_path: []const u8, max_context: u32, use_wmma: bool, use_tfq3: bool) !Inkling2Model {
-        const chunk_rows = try prefillChunkRows(os.getEnv("VULKAN_TF_INK2_PREFILL_CHUNK"));
+        const requested_chunk_rows = try prefillChunkRows(os.getEnv("VULKAN_TF_INK2_PREFILL_CHUNK"));
         const gguf_owned = try a.dupe(u8, gguf_path);
         errdefer a.free(gguf_owned);
 
         var w = try Inkling2Weights.load(a, ctx, gguf_path, use_tfq3);
         errdefer w.deinit();
+        const chunk_rows = executionChunkRows(requested_chunk_rows, w.raw_expert_bytes != 0);
 
         var cache_path_opt: ?[]u8 = null;
         defer if (cache_path_opt) |cp| a.free(cp);
@@ -2484,7 +2581,7 @@ pub const Inkling2Model = struct {
 
         const do_profile = if (os.getEnv("VULKAN_TF_INK2_PROFILE")) |v| (v.len > 0 and v[0] == '1') else false;
         if (do_profile) ctx.capture_isa = true;
-        var p = try Pipelines.compile(a, ctx, use_wmma, use_tfq3);
+        var p = try Pipelines.compile(a, ctx, use_wmma, use_tfq3, w.raw_expert_bytes != 0);
         errdefer p.deinit();
         if (do_profile) {
             const prof_pipes = [_]?Pipeline{
@@ -5271,7 +5368,7 @@ pub const Inkling2Model = struct {
         const has_attn_prefill_wmma = self.selectAttnPrefillPipe() != null;
         const pre_f16 = (rows >= 2) and !self.use_tfq3 and self.use_wmma and !cfg.use_m8_burst and has_qk4_wmma_for_rows;
         const attn_out_f16 = pre_f16 and ((rows <= ATTN_SPLIT_MAX_ROWS) or (rows >= 16 and has_attn_prefill_wmma));
-        const ffn_pre_f16 = (rows >= 16) and !self.use_tfq3 and self.use_wmma and (self.p.gemm_wmma_f16_nt != null) and (self.p.moe_bucket_build != null);
+        const ffn_pre_f16 = self.w.raw_expert_bytes == 0 and (rows >= 16) and !self.use_tfq3 and self.use_wmma and (self.p.gemm_wmma_f16_nt != null) and (self.p.moe_bucket_build != null);
         const use_atomic_bgemv = cfg.use_atomic_bgemv;
         const use_bgemv_f16_act = !use_atomic_bgemv and cfg.use_bgemv_f16_act and
             (self.p.moe_bucket_gemv_gu_situ_f16_m4 != null) and
@@ -5538,7 +5635,30 @@ pub const Inkling2Model = struct {
             enc.barrier();
             if (ts_base) |tb| cb.writeTimestamp(tb + 8);
 
-            if (use_bucket_gemv) {
+            if (lw.gu_lowbit != 0) {
+                // Raw blocks must never enter QK4, TFQ3, or WMMA expert kernels.
+                enc.setPipeline(if (lw.gu_lowbit == 1) self.p.moe_gu_q1.? else self.p.moe_gu_q2.?);
+                enc.setRef(q_norm_ref, 0);
+                enc.setRef(lw.gu_exps, 1);
+                enc.setBuffer(self.route_ids_buf, 0, 2);
+                enc.setBuffer(self.moe_act_buf, 0, 3);
+                enc.setU32Pair(rows, HIDDEN_SIZE, 4);
+                enc.setU32Pair(FFN_INTERMEDIATE, TOP_K, 5);
+                enc.dispatchGroups(ceilDiv(FFN_INTERMEDIATE, 4), TOP_K, rows);
+                enc.barrier();
+                if (ts_base) |tb| cb.writeTimestamp(tb + 9);
+                enc.setPipeline(if (lw.down_lowbit == 1) self.p.moe_down_q1.? else self.p.moe_down_q2.?);
+                enc.setBuffer(self.moe_act_buf, 0, 0);
+                enc.setRef(lw.down_exps, 1);
+                enc.setBuffer(self.route_ids_buf, 0, 2);
+                enc.setBuffer(self.route_weights_buf, 0, 3);
+                enc.setBuffer(self.attn_dense_buf, 0, 4);
+                enc.setU32Pair(rows, HIDDEN_SIZE, 5);
+                enc.setU32Pair(FFN_INTERMEDIATE, TOP_K, 6);
+                enc.dispatchGroups(ceilDiv(HIDDEN_SIZE, 4), rows, 1);
+                enc.barrier();
+                if (ts_base) |tb| cb.writeTimestamp(tb + 10);
+            } else if (use_bucket_gemv) {
                 const use_ind = cfg.use_indirect_moe;
                 const bgemv_tile_m: u32 = if (use_bgemv_m4) kprefill.MOE_BUCKET_GEMV_TILE_M4 else kprefill.MOE_BUCKET_GEMV_TILE_M;
                 const gu_gx = ceilDiv(FFN_INTERMEDIATE, kprefill.MOE_GU_GEMV_ROWS_PER_WG);

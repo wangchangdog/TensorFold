@@ -85,6 +85,8 @@ pub const GgmlType = enum(u32) {
     q5_k = 13,
     q6_k = 14,
     bf16 = 30,
+    q1_0 = 41,
+    q2_0 = 42,
     _,
 
     pub fn blockElems(self: GgmlType) ?u64 {
@@ -92,6 +94,8 @@ pub const GgmlType = enum(u32) {
             0, 1, 24, 25, 26, 27, 28, 30 => 1,
             2, 3, 6, 7, 8, 9, 20, 39 => 32,
             10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 21, 22, 23, 29, 34, 35 => 256,
+            41 => 128,
+            42 => 64,
             else => null,
         };
     }
@@ -130,13 +134,14 @@ pub const GgmlType = enum(u32) {
             34 => 54,
             35 => 66,
             39 => 17,
+            41, 42 => 18,
             else => null,
         };
     }
 
     pub fn canDequant(self: GgmlType) bool {
         return switch (self) {
-            .f32, .f16, .bf16, .q4_0, .q4_1, .q5_0, .q5_1, .q8_0, .q4_k, .q5_k, .q6_k => true,
+            .f32, .f16, .bf16, .q1_0, .q2_0, .q4_0, .q4_1, .q5_0, .q5_1, .q8_0, .q4_k, .q5_k, .q6_k => true,
             _ => false,
         };
     }
@@ -1359,6 +1364,23 @@ pub fn dequantQ8_0Block(src: *const [34]u8, dst: *[32]f32) void {
     }
 }
 
+pub fn dequantQ1_0Block(src: *const [18]u8, dst: *[128]f32) void {
+    const d = readF16AsF32(src[0..2]);
+    const qs = src[2..18];
+    for (0..128) |j| {
+        dst[j] = if (((qs[j / 8] >> @intCast(j % 8)) & 1) != 0) d else -d;
+    }
+}
+
+pub fn dequantQ2_0Block(src: *const [18]u8, dst: *[64]f32) void {
+    const d = readF16AsF32(src[0..2]);
+    const qs = src[2..18];
+    for (0..64) |j| {
+        const q: i32 = @intCast((qs[j / 4] >> @intCast((j % 4) * 2)) & 3);
+        dst[j] = @as(f32, @floatFromInt(q - 1)) * d;
+    }
+}
+
 pub fn dequantQ4_KBlock(src: *const [144]u8, dst: *[256]f32) void {
     const d = readF16AsF32(src[0..2]);
     const dmin = readF16AsF32(src[2..4]);
@@ -1445,6 +1467,8 @@ fn dequantSingleBlock(gt: GgmlType, src: []const u8, dst: []f32) void {
         .f32 => dst[0] = @bitCast(std.mem.readInt(u32, src[0..4], .little)),
         .f16 => dst[0] = readF16AsF32(src[0..2]),
         .bf16 => dst[0] = @bitCast(@as(u32, std.mem.readInt(u16, src[0..2], .little)) << 16),
+        .q1_0 => dequantQ1_0Block(src[0..18], dst[0..128]),
+        .q2_0 => dequantQ2_0Block(src[0..18], dst[0..64]),
         .q4_0 => dequantQ4_0Block(src[0..18], dst[0..32]),
         .q4_1 => dequantQ4_1Block(src[0..20], dst[0..32]),
         .q5_0 => dequantQ5_0Block(src[0..22], dst[0..32]),
@@ -1473,6 +1497,22 @@ fn dequantBlocksToF32(gt: GgmlType, src: []const u8, dst: []f32) void {
             for (0..dst.len) |i| {
                 dst[i] = @bitCast(@as(u32, std.mem.readInt(u16, src[i * 2 ..][0..2], .little)) << 16);
             }
+        },
+        .q1_0 => {
+            var i: usize = 0;
+            var bi: usize = 0;
+            while (i < dst.len) : ({
+                i += 128;
+                bi += 18;
+            }) dequantQ1_0Block(src[bi..][0..18], dst[i..][0..128]);
+        },
+        .q2_0 => {
+            var i: usize = 0;
+            var bi: usize = 0;
+            while (i < dst.len) : ({
+                i += 64;
+                bi += 18;
+            }) dequantQ2_0Block(src[bi..][0..18], dst[i..][0..64]);
         },
         .q4_0 => {
             var i: usize = 0;
@@ -1813,6 +1853,8 @@ fn repackRowsDispatch(comptime mode: PackMode, ctx: RepackWorkerCtx) void {
         .f32 => repackTypedRows(.f32, mode, ctx),
         .f16 => repackTypedRows(.f16, mode, ctx),
         .bf16 => repackTypedRows(.bf16, mode, ctx),
+        .q1_0 => repackTypedRows(.q1_0, mode, ctx),
+        .q2_0 => repackTypedRows(.q2_0, mode, ctx),
         .q4_0 => repackTypedRows(.q4_0, mode, ctx),
         .q4_1 => repackTypedRows(.q4_1, mode, ctx),
         .q5_0 => repackTypedRows(.q5_0, mode, ctx),
@@ -2104,6 +2146,30 @@ test "GGML exact block dequantizers" {
         try std.testing.expectApproxEqAbs(@as(f32, @floatFromInt(@as(i32, @intCast(j)) - 16)) * 0.125, out32[j], 1e-6);
     }
 
+    // Q1_0: 128 values, bit 0 is the first value in each byte.
+    var q1_0_blk: [18]u8 = @splat(0);
+    std.mem.writeInt(u16, q1_0_blk[0..2], f32ToF16Bits(0.5), .little);
+    q1_0_blk[2] = 0x81;
+    q1_0_blk[17] = 0x80;
+    var out128: [128]f32 = undefined;
+    dequantQ1_0Block(&q1_0_blk, &out128);
+    try std.testing.expectApproxEqAbs(@as(f32, 0.5), out128[0], 1e-6);
+    try std.testing.expectApproxEqAbs(@as(f32, -0.5), out128[1], 1e-6);
+    try std.testing.expectApproxEqAbs(@as(f32, 0.5), out128[7], 1e-6);
+    try std.testing.expectApproxEqAbs(@as(f32, -0.5), out128[8], 1e-6);
+    try std.testing.expectApproxEqAbs(@as(f32, 0.5), out128[127], 1e-6);
+
+    // Q2_0: four 2-bit values per byte, least-significant pair first.
+    var q2_0_blk: [18]u8 = @splat(0);
+    std.mem.writeInt(u16, q2_0_blk[0..2], f32ToF16Bits(-0.25), .little);
+    for (0..16) |j| q2_0_blk[2 + j] = 0xE4;
+    var out64: [64]f32 = undefined;
+    dequantQ2_0Block(&q2_0_blk, &out64);
+    for (0..64) |j| {
+        const q: i32 = @intCast(j % 4);
+        try std.testing.expectApproxEqAbs(@as(f32, @floatFromInt(q - 1)) * -0.25, out64[j], 1e-6);
+    }
+
     // Q4_K: test all 8 sub-scales including 6-bit packed high scales (j=4..7).
     var q4_k_blk: [144]u8 = @splat(0);
     std.mem.writeInt(u16, q4_k_blk[0..2], f32ToF16Bits(0.5), .little);
@@ -2185,6 +2251,77 @@ test "GGML exact block dequantizers" {
             try std.testing.expectApproxEqAbs(e3, out256[half * 128 + l + 96], 1e-5);
         }
     }
+}
+
+test "GGUF Q1_0 and Q2_0 streaming decode and bounds" {
+    const a = std.testing.allocator;
+    const path = "/tmp/vulkan_tf_gguf_lowbit_test.gguf";
+    defer testDeleteFile(a, path);
+
+    var w = TestWriter{ .a = a };
+    defer w.deinit();
+    try w.writeBytes("GGUF");
+    try w.writeInt(u32, 3);
+    try w.writeInt(u64, 2);
+    try w.writeInt(u64, 0);
+
+    try w.writeStr("q1.two_blocks");
+    try w.writeInt(u32, 1);
+    try w.writeInt(u64, 256);
+    try w.writeInt(u32, @backingInt(GgmlType.q1_0));
+    try w.writeInt(u64, 0);
+
+    try w.writeStr("q2.two_blocks");
+    try w.writeInt(u32, 1);
+    try w.writeInt(u64, 128);
+    try w.writeInt(u32, @backingInt(GgmlType.q2_0));
+    try w.writeInt(u64, 36);
+
+    try w.alignTo(32);
+    for (0..2) |block| {
+        var q1: [18]u8 = @splat(0);
+        std.mem.writeInt(u16, q1[0..2], f32ToF16Bits(if (block == 0) 0.5 else -0.25), .little);
+        for (0..16) |j| q1[2 + j] = if (block == 0) 0x81 else 0xAA;
+        try w.writeBytes(&q1);
+    }
+    for (0..2) |block| {
+        var q2: [18]u8 = @splat(0);
+        std.mem.writeInt(u16, q2[0..2], f32ToF16Bits(if (block == 0) 0.5 else 0.0), .little);
+        for (0..16) |j| q2[2 + j] = if (block == 0) 0xE4 else 0xFF;
+        try w.writeBytes(&q2);
+    }
+    try testWriteFile(a, path, w.buf.items);
+
+    var gf = try GgufFile.open(a, path);
+    defer gf.close();
+    const q1 = gf.getTensor("q1.two_blocks").?;
+    const q2 = gf.getTensor("q2.two_blocks").?;
+    try std.testing.expectEqual(GgmlType.q1_0, q1.ggml_type);
+    try std.testing.expectEqual(GgmlType.q2_0, q2.ggml_type);
+    try std.testing.expectEqual(@as(u64, 36), q1.byte_len);
+    try std.testing.expectEqual(@as(u64, 36), q2.byte_len);
+
+    const q1_values = try gf.readTensorAsF32(a, q1);
+    defer a.free(q1_values);
+    try std.testing.expectApproxEqAbs(@as(f32, 0.5), q1_values[0], 1e-6);
+    try std.testing.expectApproxEqAbs(@as(f32, -0.5), q1_values[1], 1e-6);
+    try std.testing.expectApproxEqAbs(@as(f32, 0.5), q1_values[127], 1e-6);
+    try std.testing.expectApproxEqAbs(@as(f32, 0.25), q1_values[128], 1e-6);
+    try std.testing.expectApproxEqAbs(@as(f32, -0.25), q1_values[129], 1e-6);
+
+    const q2_values = try gf.readTensorAsF32(a, q2);
+    defer a.free(q2_values);
+    try std.testing.expectApproxEqAbs(@as(f32, -0.5), q2_values[0], 1e-6);
+    try std.testing.expectApproxEqAbs(@as(f32, 0.0), q2_values[1], 1e-6);
+    try std.testing.expectApproxEqAbs(@as(f32, 0.5), q2_values[2], 1e-6);
+    try std.testing.expectApproxEqAbs(@as(f32, 1.0), q2_values[3], 1e-6);
+    try std.testing.expectApproxEqAbs(@as(f32, 1.0), q2_values[63], 1e-6);
+    for (q2_values[64..]) |v| try std.testing.expectApproxEqAbs(@as(f32, 0.0), v, 1e-6);
+
+    var one: [1]u8 = undefined;
+    var two: [2]u8 = undefined;
+    try std.testing.expectError(error.OutOfBounds, gf.readTensorRawSlice(q1, q1.byte_len, &one));
+    try std.testing.expectError(error.OutOfBounds, gf.readTensorRawSlice(q2, q2.byte_len - 1, &two));
 }
 
 test "QK4_256 and QK4_128 group-64 packing round-trip" {

@@ -633,6 +633,22 @@ fn dequantRowToF32(gt: gguf.GgmlType, src: []const u8, dst: []f32) void {
                 dst[i] = bf16ToF32(bits);
             }
         },
+        .q1_0 => {
+            var i: usize = 0;
+            var bi: usize = 0;
+            while (i < dst.len) : ({
+                i += 128;
+                bi += 18;
+            }) gguf.dequantQ1_0Block(src[bi..][0..18], dst[i..][0..128]);
+        },
+        .q2_0 => {
+            var i: usize = 0;
+            var bi: usize = 0;
+            while (i < dst.len) : ({
+                i += 64;
+                bi += 18;
+            }) gguf.dequantQ2_0Block(src[bi..][0..18], dst[i..][0..64]);
+        },
         .q4_0 => {
             var i: usize = 0;
             var bi: usize = 0;
@@ -2680,6 +2696,35 @@ test "DSpark packRnn transposes and converts BF16 to FP16 rec and kappa buffers"
     try std.testing.expectEqual(@as(u16, @bitCast(@as(f16, -0.5))), kappa[(kappa_cols - 1) * rnn_rows + 767]);
     try std.testing.expectEqual(@as(u16, 0), rec[0]);
     try std.testing.expectEqual(@as(u16, 0), kappa[0]);
+}
+
+test "DSpark dequantRowToF32 dispatches Q1_0 and Q2_0 blocks" {
+    var q1_raw: [36]u8 = @splat(0);
+    std.mem.writeInt(u16, q1_raw[0..2], @bitCast(@as(f16, 0.5)), .little);
+    std.mem.writeInt(u16, q1_raw[18..20], @bitCast(@as(f16, -0.25)), .little);
+    for (0..16) |j| {
+        q1_raw[2 + j] = 0x81;
+        q1_raw[20 + j] = 0xAA;
+    }
+    var q1_out: [256]f32 = undefined;
+    dequantRowToF32(.q1_0, &q1_raw, &q1_out);
+    try std.testing.expectApproxEqAbs(@as(f32, 0.5), q1_out[0], 1e-6);
+    try std.testing.expectApproxEqAbs(@as(f32, -0.5), q1_out[1], 1e-6);
+    try std.testing.expectApproxEqAbs(@as(f32, 0.5), q1_out[127], 1e-6);
+    try std.testing.expectApproxEqAbs(@as(f32, 0.25), q1_out[128], 1e-6);
+    try std.testing.expectApproxEqAbs(@as(f32, -0.25), q1_out[129], 1e-6);
+
+    var q2_raw: [36]u8 = @splat(0);
+    std.mem.writeInt(u16, q2_raw[0..2], @bitCast(@as(f16, 0.5)), .little);
+    for (0..16) |j| q2_raw[2 + j] = 0xE4;
+    var q2_out: [128]f32 = undefined;
+    dequantRowToF32(.q2_0, &q2_raw, &q2_out);
+    try std.testing.expectApproxEqAbs(@as(f32, -0.5), q2_out[0], 1e-6);
+    try std.testing.expectApproxEqAbs(@as(f32, 0.0), q2_out[1], 1e-6);
+    try std.testing.expectApproxEqAbs(@as(f32, 0.5), q2_out[2], 1e-6);
+    try std.testing.expectApproxEqAbs(@as(f32, 1.0), q2_out[3], 1e-6);
+    try std.testing.expectApproxEqAbs(@as(f32, 1.0), q2_out[63], 1e-6);
+    for (q2_out[64..]) |v| try std.testing.expectApproxEqAbs(@as(f32, 0.0), v, 1e-6);
 }
 
 test "DSpark binary64 foldPhiBetaRow precision and QK4_256 round-trip accuracy" {
