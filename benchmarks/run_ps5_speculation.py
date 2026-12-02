@@ -35,8 +35,19 @@ def main():
                 command = [str(Path(args.binary).resolve()), "generate", args.model, "--prompt", prompt,
                            "--max-tokens", "192", "--max-context", "512", "--temp", "0", "--device", "0", *variants[variant]]
                 with (output / f"{name}-sampler.log").open("xb") as log:
-                    result = subprocess.run([sys.executable, args.sampler, "--output", str(target), "--timeout", "180",
-                                             "--", *command], stdout=log, stderr=subprocess.STDOUT, timeout=210)
+                    result = subprocess.Popen([sys.executable, args.sampler, "--output", str(target), "--timeout", "180",
+                                               "--", *command], stdout=log, stderr=subprocess.STDOUT)
+                    try:
+                        result.wait(timeout=210)
+                    except (subprocess.TimeoutExpired, KeyboardInterrupt):
+                        # Let the sampler reap its workload before escalating.
+                        result.terminate()
+                        try:
+                            result.wait(timeout=25)
+                        except subprocess.TimeoutExpired:
+                            result.kill()
+                            result.wait(timeout=5)
+                        raise
                 if result.returncode:
                     print(name, "failed", result.returncode, flush=True)
                     return result.returncode
@@ -46,6 +57,8 @@ def main():
                     references[case] = digest
                 stderr = (target / "stderr.log").read_text()
                 speed = re.search(r"Decode: (\d+) tok \(([0-9.]+) tok/s, ([0-9.]+) ms\)", stderr)
+                if speed is None:
+                    raise ValueError(f"Missing decode metrics: {target}")
                 spec = re.search(r"avg_accept=([0-9.]+), accept_rate=([0-9.]+)%, steps=(\d+) \(accepted=(\d+)/(\d+)", stderr)
                 row = {"case": case, "variant": variant, "rep": rep, "raw_directory": name,
                        "output_sha256": digest, "matches_normal": digest == references.get(case),
@@ -57,7 +70,7 @@ def main():
                 rows.append(row)
                 (output / "results.json").write_text(json.dumps(rows, indent=2) + "\n")
                 print(name, row["decode_tokens_per_second"], "match", row["matches_normal"], flush=True)
-    return 0
+    return 0 if all(row["matches_normal"] for row in rows) else 1
 
 
 if __name__ == "__main__":

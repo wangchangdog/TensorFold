@@ -1,10 +1,12 @@
 """Contract tests for the timeout and output protection of the Linux sampler."""
 import importlib.util
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -45,6 +47,29 @@ class MeasureTests(unittest.TestCase):
         self.assertEqual(self.run_command("print('original')").returncode, 0)
         self.assertNotEqual(self.run_command("print('replacement')").returncode, 0)
         self.assertEqual((self.path / "result/stdout.log").read_text(), "original\n")
+
+    def test_termination_reaps_child_and_saves_report(self):
+        child_file = self.path / "child.pid"
+        code = f"import os,time;from pathlib import Path;Path({str(child_file)!r}).write_text(str(os.getpid()));time.sleep(2)"
+        with subprocess.Popen([sys.executable, str(SCRIPT), "--output", str(self.path / "result"),
+                               "--timeout", "5", "--interval", "0.01", "--", sys.executable, "-c", code],
+                              stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL) as process:
+            try:
+                deadline = time.monotonic() + 2
+                while not child_file.exists() and time.monotonic() < deadline:
+                    time.sleep(0.01)
+                self.assertTrue(child_file.exists())
+                child_pid = int(child_file.read_text())
+                process.terminate()
+                self.assertEqual(process.wait(timeout=3), 143)
+                with self.assertRaises(ProcessLookupError):
+                    os.kill(child_pid, 0)
+                summary = json.loads((self.path / "result/summary.json").read_text())
+                self.assertEqual(summary["stop_reason"], "signal_15")
+            finally:
+                if process.poll() is None:
+                    process.kill()
+                    process.wait(timeout=3)
 
     def test_proc_units_and_missing_file(self):
         path = self.path / "status"

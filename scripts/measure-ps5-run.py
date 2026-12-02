@@ -78,6 +78,14 @@ def main():
     lowest_available = baseline["system"]["MemAvailable"]
     count = 0
     reason = None
+    received_signal = None
+
+    def request_stop(signum, _frame):
+        nonlocal received_signal
+        received_signal = signum
+
+    for signum in (signal.SIGINT, signal.SIGTERM):
+        signal.signal(signum, request_stop)
     with (target / "stdout.log").open("xb") as out, (target / "stderr.log").open("xb") as err, (target / "memory.jsonl").open("x") as telemetry:
         process = subprocess.Popen(command, stdout=out, stderr=err, start_new_session=True)
         try:
@@ -93,7 +101,9 @@ def main():
                 available = sample["system"]["MemAvailable"]
                 if available is not None:
                     lowest_available = available if lowest_available is None else min(lowest_available, available)
-                if sample["elapsed_seconds"] >= args.timeout:
+                if received_signal is not None:
+                    reason = f"signal_{received_signal}"
+                elif sample["elapsed_seconds"] >= args.timeout:
                     reason = "timeout"
                 elif available is not None and available < args.min_available_mib * 1024 * 1024:
                     reason = "low_system_memory"
@@ -110,7 +120,7 @@ def main():
               "final": snapshot(os.getpid()), "limitation": "Sampled VmHWM/RSS and system DRM values; not per-process Vulkan heap usage."}
     (target / "summary.json").write_text(json.dumps(report, indent=2) + "\n")
     print(json.dumps(report, indent=2))
-    return 124 if reason else process.returncode
+    return 128 + received_signal if received_signal is not None else (124 if reason else process.returncode)
 
 
 if __name__ == "__main__":
