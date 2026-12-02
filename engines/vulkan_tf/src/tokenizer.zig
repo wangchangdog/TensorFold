@@ -598,7 +598,8 @@ pub const Tokenizer = struct {
                 if (add_gen_prompt) try out.appendSlice(a, "<|im_start|>assistant\n");
             },
             .inkling2 => {
-                const effort = if (enable_thinking) "0.9" else "none";
+                // Inkling's GGUF template renders the "none" option as numeric 0.
+                const effort = if (enable_thinking) "0.9" else "0";
                 var has_sys = false;
                 for (msgs) |msg| {
                     if (std.mem.eql(u8, msg.role, "system")) {
@@ -967,7 +968,7 @@ test "inkling2 chat formatting and turn end token" {
     const no_think_prompt = try tok.formatChat(a, "What is 2+2?", false);
     defer a.free(no_think_prompt);
     try std.testing.expectEqualStrings(
-        "<|message_system|><|content_text|>Thinking effort level: none<|end_message|><|message_user|><|content_text|>What is 2+2?<|end_message|>",
+        "<|message_system|><|content_text|>Thinking effort level: 0<|end_message|><|message_user|><|content_text|>What is 2+2?<|end_message|>",
         no_think_prompt,
     );
 
