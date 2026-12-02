@@ -20,7 +20,7 @@ PS5 OSのIP `192.168.11.65` はpingに応答し、SSHは接続拒否。保存済
 
 SSD接続後のログでは `bzImage` と `initrd.img` の検出が成功した。後続の試行は `no free #SX stack page`、`REFUSED target page 0 ... before mutation`、`startup-AP carrier refused to arm (-2)` で停止している。最後の種類ではローダーがLinuxデータを準備済みと報告し、完全電源オフ後の再試行を要求した。
 
-ユーザーが完全消灯してから電源を入れ直したことを確認後、既存ツールで1回送信した。SSDファイルの検出は成功したが `startup-AP carrier refused to arm (-2)` が再発した。単純な再起動不足という仮説では説明できない。追加送信は停止し、本体側で先に実行したpayload・起動アプリと版の確認を依頼中。
+ユーザーが完全消灯してから電源を入れ直したことを確認後、既存ツールで1回送信した。SSDファイルの検出は成功したが `startup-AP carrier refused to arm (-2)` が再発した。単純な再起動不足という仮説では説明できない。追加送信は停止し、本体側で先に実行したpayload・起動アプリと版の確認を依頼した。その後の復旧結果は本節冒頭に記録した。
 
 現行上流 `hv_defeat_1160.c` の `arm_startup_carrier` では、例外処理構造の整合性チェック失敗に `-2` を返す。使用中の旧リリースに対応する同ファイルの取得は404で失敗し、現行実装とバイナリの一致は未確認。現行コードだけから使用中バイナリの失敗原因を断定しない。
 
@@ -46,6 +46,10 @@ CLIのInkling書式では、`--think`なしを文字列`none`としていた。�
 
 llama.cppの同一Bonsaiは128〜2048の測定に成功したが、既定ubatch 512の4KでGPUメモリ不足となった。プロセス終了後にdisplay-managerとgnome-shellの稼働、およびGPU演算テスト0 failuresを確認した。小さいバッチの比較は別条件として扱う。
 
-## 残る実機検証
+## 検証済み範囲と残る制約
 
-実GPU Compute、低ビットBonsaiの4K合成入力と5,145-tokenの情報抽出、QwenとBonsaiのllama.cpp初回比較は取得した。8,546-token入力も正常終了したが、最終回答前に生成上限へ達した。DFlash2/DSparkは通常生成と同一結果で動作し、APIの基本会話・SSE・キャンセルを確認した。長文の品質、通常ベンチマークの追加反復、prefix再利用は検証を継続する。メモリはサンプル観測であり、全フェーズの厳密なピークは未検証。Bonsaiの日本語は短い例でも不自然さが残る。
+通常生成で8,543 / 16,703 / 32,343-token入力を処理し、各資料中央の指定ラベルを正答した。32KのPrefillは約12.5分。DFlash2/DSparkはgreedyの18比較で通常生成と出力一致、非ゼロ温度は各1件の動作確認まで。prefix cacheは563 tokensの再利用を確認した。Paged KVは512文脈の短文1件のみで、32KとDraft/prefix snapshotの同時利用は未検証。
+
+Bonsaiは日本語system promptでthinkingを反復する例があり、同じ入力をllama.cppでも再現した。Tool Callingは宣言を受理しても構造化tool_callsを返せない例がある。reasoning_effort=noneの書式は整合させたが、thinking抑止の保証にはならない。APIを無条件に本番運用可能とはしない。
+
+メモリは200msごとの観測で、全割当の厳密なピークや実行中のプロセス別Vulkan heap budgetではない。GPU温度・クロック・使用率・電力はこの環境では取得できなかった。OSページキャッシュを消しておらず、厳密なcold load比較は未実施。モデル全体のtoken ID/logits一致、広範な品質スコア、他のIQ/MXFP4/NVFP4モデルへの対応も残る。

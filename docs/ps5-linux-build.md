@@ -19,13 +19,13 @@ ZIG=/path/to/zig-0.17.0/zig scripts/build-ps5-linux.sh
 ## ホストでの確認
 
 - Python `tests/test_suite.py --unit-only` は成功。
-- 既存amd64 Linuxコンテナで `--version`、`--help`、`info` が成功。認識したデバイスはllvmpipeであり、PS5実GPUの検証は未実施。
+- 既存amd64 Linuxコンテナで `--version`、`--help`、`info` が成功。認識したデバイスはllvmpipeであり、このコンテナ試験はPS5実GPUの検証ではない。
 - Macでの初回 `zig build test` は180成功、1スキップ、5失敗。5件はいずれもGGUF fixtureのファイル作成で失敗。`XDG_CACHE_HOME` を作業ディレクトリ内へ指定した再実行は185成功、1スキップ、0失敗。
 - Linux x86-64 DebugテストはQEMUでSIGSEGV。ネイティブARM64 LinuxのDebug版と、QEMU上のx86-64 ReleaseSafe版はともに185成功、1スキップ、0失敗。SIGSEGV後に残ったDebugテスト専用コンテナは停止した。
 
 ## 実機への配置
 
-追加実装後のMacホストテストは188成功、1スキップ、0失敗。Python unit-onlyも成功し、メモリ計測器の終了コード保持、timeout、出力先保護、proc単位変換の4テストも成功した。
+追加実装後のMacホストテストは188成功、1スキップ、0失敗。Python unit-onlyも成功し、メモリ計測器の終了コード保持、timeout、出力先保護、proc単位変換に加え、SIGTERM時の子プロセス回収を含む5テストも成功した。
 
 Linux起動後、信頼済みSSH設定とホスト別名を指定する。
 
@@ -39,8 +39,8 @@ scripts/deploy-ps5-linux.sh /path/to/ssh_config ps5-linux-coro
 
 2026-12-02に `~/tensorfold-runs/run-273IyOuf` へ配置し、全5ファイルのSHA-256照合と `--version` が成功した。未変更版で `info --device 0` と `bench --device 0` を実行し、AMD GFX1013を選択、演算比較は0 failuresで完了した。WMMA非対応の項目はスキップされ、SIMD経路が成功した。詳細は `ps5-benchmark.md`。
 
-## 再開点
+## 最終検証への参照
 
-環境プローブ、小型Qwenとllama.cppの初回比較、Q1/Q2 GPU数値照合、Bonsaiの短い生成は完了した。低ビット版の4Kと8K超の入力、同モデル比較、DFlash2/DSpark、APIの実機試験へ進んだ。最新の達成範囲は`ps5-benchmark.md`と`ps5-known-issues.md`を参照。
+環境プローブ、小型Qwenとllama.cppの初回比較、Q1/Q2 GPU数値照合、Bonsaiの短い生成は完了した。低ビット版の4Kから32Kの入力、同モデル比較、DFlash2/DSpark、APIの実機試験まで完了した。最新の達成範囲は`ps5-benchmark.md`と`ps5-known-issues.md`を参照。
 
 APIの空messages拒否を含むcommit `5c26d6c`の実行ファイルは`60520ffaf91c323ebd6bb95c4a7c70b84b8b4de0596cb8e9ac85703d45f4ff6d`。ホスト188成功/1スキップ、クロスビルド6/6成功、実機APIで不正JSON・空配列・型違反の400を確認した。

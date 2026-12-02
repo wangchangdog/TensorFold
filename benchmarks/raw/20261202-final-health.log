@@ -1,0 +1,10 @@
+Wed Dec  2 11:30:56 UTC 2026
+7.2.3
+active
+1452 /usr/bin/gnome-shell --mode=gdm
+               total        used        free      shared  buff/cache   available
+Mem:     15137718272  1045540864  6649499648     1896448  7733538816 14092177408
+Swap:     7568617472    89645056  7478972416
+18063360
+113868800
+-- No entries --

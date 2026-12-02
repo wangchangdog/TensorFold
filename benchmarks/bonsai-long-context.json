@@ -1,0 +1,86 @@
+{
+  "engine_source_commit": "5c26d6c",
+  "binary_sha256": "60520ffaf91c323ebd6bb95c4a7c70b84b8b4de0596cb8e9ac85703d45f4ff6d",
+  "raw_directory": "benchmarks/raw/20261202-catalogue-long-context",
+  "limitation": "One catalogue retrieval case per length, no speculative decoding; not a general long-context accuracy score.",
+  "samples": [
+    {
+      "label": "8k",
+      "records": 500,
+      "max_context": 16384,
+      "exit_code": 0,
+      "final_answer": "SAKURA-7392",
+      "correct": true,
+      "raw_directory": "8k",
+      "load_ms": 5416.0,
+      "prompt_tokens": 8543,
+      "prefill_tokens_per_second": 46.5,
+      "prefill_ms": 183559.2,
+      "generated_tokens": 74,
+      "decode_tokens_per_second": 19.7,
+      "decode_ms": 3698.8,
+      "elapsed_seconds": 193.18812241599971,
+      "observed_process_peak_bytes": 5620142080,
+      "minimum_system_available_bytes": 7455571968,
+      "drm_peak_bytes": {
+        "/sys/class/drm/card0/device/mem_info_preempt_used": 0,
+        "/sys/class/drm/card0/device/mem_info_vram_used": 526761984,
+        "/sys/class/drm/card0/device/mem_info_vis_vram_used": 526761984,
+        "/sys/class/drm/card0/device/mem_info_gtt_used": 6483660800
+      },
+      "observed_process_swap_bytes": 0
+    },
+    {
+      "label": "16k",
+      "records": 980,
+      "max_context": 32768,
+      "exit_code": 0,
+      "final_answer": "SAKURA-7392",
+      "correct": true,
+      "raw_directory": "16k",
+      "load_ms": 5691.0,
+      "prompt_tokens": 16703,
+      "prefill_tokens_per_second": 45.5,
+      "prefill_ms": 366889.8,
+      "generated_tokens": 85,
+      "decode_tokens_per_second": 19.6,
+      "decode_ms": 4287.1,
+      "elapsed_seconds": 377.32831684600023,
+      "observed_process_peak_bytes": 5620166656,
+      "minimum_system_available_bytes": 6894874624,
+      "drm_peak_bytes": {
+        "/sys/class/drm/card0/device/mem_info_preempt_used": 0,
+        "/sys/class/drm/card0/device/mem_info_vram_used": 492912640,
+        "/sys/class/drm/card0/device/mem_info_vis_vram_used": 492912640,
+        "/sys/class/drm/card0/device/mem_info_gtt_used": 7054086144
+      },
+      "observed_process_swap_bytes": 0
+    },
+    {
+      "label": "32k",
+      "records": 1900,
+      "max_context": 32768,
+      "exit_code": 0,
+      "final_answer": "SAKURA-7392",
+      "correct": true,
+      "raw_directory": "32k",
+      "load_ms": 6896.0,
+      "prompt_tokens": 32343,
+      "prefill_tokens_per_second": 43.0,
+      "prefill_ms": 751305.3,
+      "generated_tokens": 85,
+      "decode_tokens_per_second": 19.0,
+      "decode_ms": 4414.7,
+      "elapsed_seconds": 763.0979526909996,
+      "observed_process_peak_bytes": 5620256768,
+      "minimum_system_available_bytes": 6895108096,
+      "drm_peak_bytes": {
+        "/sys/class/drm/card0/device/mem_info_preempt_used": 0,
+        "/sys/class/drm/card0/device/mem_info_vram_used": 493580288,
+        "/sys/class/drm/card0/device/mem_info_vis_vram_used": 493580288,
+        "/sys/class/drm/card0/device/mem_info_gtt_used": 7054086144
+      },
+      "observed_process_swap_bytes": 0
+    }
+  ]
+}

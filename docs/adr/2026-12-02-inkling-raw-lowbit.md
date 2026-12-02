@@ -2,7 +2,7 @@
 
 - 作業日: 2026-12-02
 - 作業者: Codex実装・実機検証担当。CPU復号はgpt-5.6-terra / medium。
-- 状態: GPU単体、4K合成入力、5,145-tokenの文章からの情報抽出に成功。
+- 状態: GPU単体、4K合成入力、32,343-tokenまでの情報抽出、DFlash2/DSparkと通常生成の比較に成功。
 
 ## 背景
 
@@ -28,4 +28,4 @@ Bonsai step60（SHA-256 `9032fe8fd4583c1d47dc0a5aada1d3c5b4ffc74f0d3b99d0db4016c
 
 ## 制限
 
-単体演算の一致だけではモデル全体の品質、4K文脈、投機的生成の正しさを証明しない。UMAとexternal host importが必須であり、離散GPU向けstreaming実装やIQ系列の対応は含めない。rawモデルのロードごとの読込み、単純GEMVのPrefill性能、cache再利用は今後の測定対象。
+単体演算の一致だけではモデル全体の品質、4K文脈、投機的生成の正しさを証明しない。UMAとexternal host importが必須であり、離散GPU向けstreaming実装やIQ系列の対応は含めない。rawモデルのロードごとの読込み、単純GEMVのPrefill性能は最適化候補。通常KVの32K入力で43.0 tok/s、生成19.0 tok/sを確認した。prefix再利用は563 tokensの実機確認までで、多数snapshotと長文・Draftを同時に増やす条件は未検証。

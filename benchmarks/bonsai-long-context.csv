@@ -1,0 +1,4 @@
+label,prompt_tokens,max_context,prefill_tokens_per_second,decode_tokens_per_second,generated_tokens,correct,observed_process_peak_bytes,minimum_system_available_bytes
+8k,8543,16384,46.5,19.7,74,True,5620142080,7455571968
+16k,16703,32768,45.5,19.6,85,True,5620166656,6894874624
+32k,32343,32768,43.0,19.0,85,True,5620256768,6895108096

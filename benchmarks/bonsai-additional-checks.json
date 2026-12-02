@@ -1,0 +1,41 @@
+{
+  "paged_kv": {
+    "raw_directory": "benchmarks/raw/20261202-paged-kv-hello",
+    "matches_normal_output": true,
+    "decode_tokens_per_second": 20.9,
+    "limitation": "One 512-context short prompt; long paged KV and paged prefix snapshots not tested."
+  },
+  "temperature_0_7": {
+    "seed": 42,
+    "dflash2": {
+      "final_answer": "156",
+      "decode_tokens_per_second": 15.2,
+      "generated_tokens": 48
+    },
+    "dspark": {
+      "final_answer": "156",
+      "decode_tokens_per_second": 13.2,
+      "generated_tokens": 49
+    },
+    "limitation": "One case each; sampled outputs differ as expected, no speedup claim without matching non-speculative sampled baseline."
+  },
+  "llama_quality_comparison": {
+    "model_sha256": "9032fe8fd4583c1d47dc0a5aada1d3c5b4ffc74f0d3b99d0db4016c9bca1e70d",
+    "prompt_counts_match": [
+      41,
+      130
+    ],
+    "japanese": "Same repetitive thinking reproduced through 192-token limit; no final answer.",
+    "tool": "Generated JSON name=add,args={a:12,b:13}; llama CLI only, not API tool_calls verification.",
+    "limitation": "Token counts and rendered text checked; no token-ID/logit parity comparison."
+  },
+  "tool_calling_budget_retry": {
+    "raw_directory": "benchmarks/raw/20261202-api-tool-budget512",
+    "max_tokens": 512,
+    "prompt_tokens": 130,
+    "completion_tokens": 512,
+    "tool_calls_present": false,
+    "finish_reason": "length",
+    "limitation": "Repeated thinking persisted; raising the token budget did not fix structured tool calling."
+  }
+}

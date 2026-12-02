@@ -1,0 +1,29 @@
+[
+  {
+    "label": "8k",
+    "records": 500,
+    "max_context": 16384,
+    "exit_code": 0,
+    "final_answer": "SAKURA-7392",
+    "correct": true,
+    "raw_directory": "8k"
+  },
+  {
+    "label": "16k",
+    "records": 980,
+    "max_context": 32768,
+    "exit_code": 0,
+    "final_answer": "SAKURA-7392",
+    "correct": true,
+    "raw_directory": "16k"
+  },
+  {
+    "label": "32k",
+    "records": 1900,
+    "max_context": 32768,
+    "exit_code": 0,
+    "final_answer": "SAKURA-7392",
+    "correct": true,
+    "raw_directory": "32k"
+  }
+]

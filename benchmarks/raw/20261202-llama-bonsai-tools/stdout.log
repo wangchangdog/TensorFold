@@ -1,0 +1,5 @@
+tool_declare[{"description":"Add two integers.","name":"add","parameters":{"properties":{"a":{"type":"integer"},"b":{"type":"integer"}},"required":["a","b"],"type":"object"},"type":"function"}]Thinking effort level: 0Call the add tool with a=12 and b=13. Do not calculate it yourself.The user asks to call the add tool with a=12 and b=13. I need to use the tool. The tool is available as a function. I should call it with the parameters. Since I'm an AI assistant, I can invoke the tool via the tool_use mechanism. The instruction says do not calculate it yourself. So I should call the add tool.
+
+I need to produce the tool call. In this environment, I can call the function by writing the tool call. The format likely is a JSON object in a tool_use block. Let's do that.{"name":"add","args":{"a":12,"b":13}} [end of text]
+
+

@@ -16,7 +16,7 @@
 | Prefix Cache | 581-token入力の2回目で563 tokensを再利用。Prefill 12,119ms→439ms、回答全文一致 |
 | System Prompt | 日本語指定で日本語を返す例はあるが「友だ、ありがとう。」など不自然さが残る |
 | Reasoning Effort | `none`は数値0へ変換されるが、Bonsaiはthinkingを出力した。完全抑止は未達 |
-| Tool Calling | 宣言を受け付けるが、今回の例では構造化tool_callsを返さず、192-token上限へ達した |
+| Tool Calling | 宣言を受け付けるが、今回の例では構造化tool_callsを返さず、192/512-token上限へ達した |
 
 APIが200を返したことと、モデルの回答品質は別に判定する。日本語system promptを繰り返して最終回答が空のまま上限へ達する例も保存した。Tool Callingの成功は主張しない。検証用add関数は実行していない。
 
@@ -45,3 +45,7 @@ python3 check_ps5_api.py --port 8080 --output api-check-new --extended
 ```
 
 この実機の既存SSH設定ではport forwardingが許可されていないため、実機上のPython HTTPクライアントをSSH経由で使用した。認証設定、authorized_keys、sshd、ルーターは変更していない。外部インターネットへ公開していない。
+
+同じBonsai GGUF・同じrendered promptをllama.cppにも渡したところ、入力数は日本語41 / tool宣言130 tokensで一致した。日本語system文の反復と192-token上限はllama.cppでも再現し、TensorFold固有の現象とは断定できない。一方、tool例のllama.cpp CLIは`{"name":"add","args":{"a":12,"b":13}}`を生成した。これはCLI本文の確認で、llama.cpp APIのtool_calls検証ではない。両エンジンのdense量子化・計算順序の差を含むため、差の原因を断定しない。生ログは`benchmarks/raw/20261202-llama-bonsai-japanese/`と`20261202-llama-bonsai-tools/`。
+
+生成上限だけを192から512へ増やした1回の追試でも、構造化tool_callsはなくthinkingが反復した。HTTP 200、入力130、生成512、finish_reason=length、decode 21.2 tok/s。単純な生成上限不足では解消しなかった。要求・応答・実行スクリプトは`benchmarks/raw/20261202-api-tool-budget512/`。この追試の終了後も専用サーバーは停止した。

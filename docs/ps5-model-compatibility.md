@@ -4,7 +4,7 @@
 
 小型モデルの前段検証では、公式Qwen2.5-1.5B-Instruct Q8_0がPS5実GPUで文章生成と正常終了に成功した。revisionは `91cad51170dc346986eccefdc2dd33a9da36ead9`、サイズ1,894,532,128 bytes、SHA-256は `d7efb072e7724d25048a4fda0a3e10b04bdef5d06b1403a1c93bd9f1240a63c8`。実行時は `qwen2_dense`、重み1,338.3 MiB、QK4化197 tensors、zero-copy 0 MiBと報告された。Q8_0を全層そのまま実行した結果として比較しない。
 
-追加実装では、Bonsai step60のQ1_0/Q2_0を保持したまま実GPUで文章生成に成功した。6,646,124,160 bytesのGGUFに対し、raw expert import 5,159,780,352 bytes、全重み6,121,021,440 bytes。SHA-256は`9032fe8fd4583c1d47dc0a5aada1d3c5b4ffc74f0d3b99d0db4016c9bca1e70d`。32-token分割で4096-token Prefillと128 decodeが正常終了し、5,145-token資料からの情報抽出も正答した。各速度条件は1回であり、反復・8K以上・広い品質評価は継続中。
+追加実装では、Bonsai step60のQ1_0/Q2_0を保持したまま実GPUで文章生成に成功した。6,646,124,160 bytesのGGUFに対し、raw expert import 5,159,780,352 bytes、全重み6,121,021,440 bytes。SHA-256は`9032fe8fd4583c1d47dc0a5aada1d3c5b4ffc74f0d3b99d0db4016c9bca1e70d`。32-token分割で4096-token Prefillと128 decodeが正常終了し、5,145-token資料からの情報抽出も正答した。8,543 / 16,703 / 32,343-token入力の情報抽出も各1件正答した。速度の反復結果は`ps5-benchmark.md`を参照し、広い品質評価とは区別する。
 
 以下の非対応表は**未変更の起点版**を調べた結果。追加実装のQ1/Q2はCPU復号だけでなく、GU/downのraw GPU演算とUMA importを含む。IQ系列、MXFP4、NVFP4は未対応のまま。
 
@@ -25,12 +25,12 @@ llama.cpp（`d2bceda3d`）は Vulkan の `IQ1_S`、`IQ2_XXS`、`IQ2_XS`、`IQ2_S
 向けパイプラインを持ち、PS5LM 文書には Inkling `UD-Q2_K_XL` のPS5実行記録がある。
 TensorFold の対応状況とは分けて扱う。
 
-## 調査方法と制限
+## 初期の候補調査方法と制限
 
 - GGUF本体・テンソルpayloadは読まず、既存の `strata_control.gguf_preflight` で先頭から
   最大64 MiBに制限してメタデータとtensor directoryだけを走査した。今回の実測ヘッダ読取は
   11.98 MiB以下である。
-- 全量モデルのダウンロード、PS5へのアップロード、ATC、実機操作は行っていない。
+- この初期候補調査では全量モデルのダウンロード・実機操作を行わず、後続の実装検証でBonsaiを全量取得・転送した。
 - Hugging Face APIは認証なしの公開read-only APIだけを使用した。各候補はAPIのrevision固定URLを
   取得し、代表GGUFは `Range: bytes=0-16777215` のみを取得した。全4件が `206 Partial Content` を
   返し、全量DLはしていない。
@@ -140,15 +140,11 @@ TFQ3 は safetensors等からのTensorFold独自変換経路であり、今回�
 InklingのQK4/QK3パッカーに渡すことになる。直接GPU実行を選ぶなら、型ごとのblock layout、
 SPIR-Vデコーダー、量子化型ディスパッチ、CPU参照との数値テストが別途必要である。
 
-## PS5向け選定と次のゲート
+## 選定結果と残る範囲
 
-1. 調べた4つの代表GGUFは未対応型を含む。各リポジトリの全形式が未対応とは限らない。Primeの対応形式と実機heap budgetを照合し、基本推論の候補を選ぶ。6〜8GB級モデルは低ビット経路の実装対象として継続する。
-2. ローカル3本もそのゲートを通らない。PS5LM/llama.cppの比較対象としては保持できる。
-3. 未対応型を追加するなら、実在3本と公開候補に共通する `Q2_0` とIQ系を優先する。ただしデコーダー
-   追加だけでは13.64 GiB問題を解決しない。PS5向けには元の低ビット形式を直接GPUで使う、または
-   常駐するexpertを限定する設計が必要であり、いずれも48訪問の数値等価性を守る必要がある。
-4. 実装後はPCで、各block decoderの既知値、GGUF→GPU形式変換、48訪問のCPU参照logits、短い生成を
-   確認してから、PS5のVulkanメモリ予算内でロードする。PS5の実機推論成功はこの文書では未確認である。
+Bonsai step60を選び、Q1/Q2のCPU参照復号・直接GPU演算・UMA importを実装した。全expertのQK4化を避けて5.70 GiBの重みでロードし、4K、8K超、16K超、32K近傍の入力で正常終了した。数値一致は実形状のexpert演算と複数の生成例で確認し、48訪問全体のCPU参照logitsまで一致を検証したとは主張しない。
+
+他候補のIQ系列、MXFP4、NVFP4は未実装。ローカルの既存モデルは保持した。型の復号だけを追加して13.64 GiBへ再パックする案は採用していない。追加対応では元の低ビット容量を維持するGPU経路と独立した数値試験が必要になる。
 
 ## 根拠
 

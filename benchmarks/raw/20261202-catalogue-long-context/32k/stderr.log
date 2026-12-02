@@ -1,0 +1,4 @@
+Inkling raw Q1/Q2 experts: 5159780352 bytes imported without a GPU copy; total weights: 6121021440 bytes; packed cache disabled
+==========
+Device: AMD Custom Zen 2 (Oberon) (RADV GFX1013) (arch=inkling2_loop, wmma=false, uma=true, tfq3=false, cache_hit=false, weights=5837.5 MiB)
+Load: 6896 ms | Prompt: 32343 tok (43.0 tok/s, 751305.3 ms) | Decode: 85 tok (19.0 tok/s, 4414.7 ms)

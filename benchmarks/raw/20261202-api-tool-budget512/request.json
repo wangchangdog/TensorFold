@@ -1,0 +1,36 @@
+{
+  "model": "ps5-vulkan-tf",
+  "messages": [
+    {
+      "role": "user",
+      "content": "Call the add tool with a=12 and b=13. Do not calculate it yourself."
+    }
+  ],
+  "max_tokens": 512,
+  "temperature": 0,
+  "reasoning_effort": "none",
+  "tools": [
+    {
+      "type": "function",
+      "function": {
+        "name": "add",
+        "description": "Add two integers.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "a": {
+              "type": "integer"
+            },
+            "b": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "a",
+            "b"
+          ]
+        }
+      }
+    }
+  ]
+}

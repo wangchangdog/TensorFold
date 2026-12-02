@@ -1,0 +1,8 @@
+<|message_model|><|content_thinking|>The user asks for the catalogue label in record 0950. I need to find record 0950 in the provided text.
+
+Looking at the records, I see:
+Record 0950 says: the catalogue label is SAKURA-7392.
+
+So the answer is SAKURA-7392.
+
+The user wants the label only.<|end_message|><|message_model|><|content_text|>SAKURA-7392<|end_message|>

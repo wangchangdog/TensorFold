@@ -1,0 +1,2 @@
+Inkling raw Q1/Q2 experts: 5159780352 bytes imported without a GPU copy; total weights: 6121021440 bytes; packed cache disabled
+[REQ] prompt=130 cached=0 new=130 gen=512 tok=0.1ms prefill=2708.5ms decode=24125.2ms tps=21.2

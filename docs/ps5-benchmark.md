@@ -1,6 +1,6 @@
 # PS5 Linux ベンチマーク手順
 
-このページにはPS5 Linux上の実機演算テストと、今後のモデル測定手順を記録します。他機種の値や既存PS5LMの値を、この実機測定へ混在させません。
+このページにはPS5 Linux上の実機演算テストと、モデルの測定結果・再現手順を記録します。他機種の値や既存PS5LMの値を、この実機測定へ混在させません。
 
 ## 初回GPU演算テスト
 
@@ -15,7 +15,7 @@
 | SIMD FP16 GEMM 2048³ | 8.902 ms | 7.63e-6 |
 | GQA decode Wave32 | 0.044 ms | 1.30e-8 |
 
-RMSNorm、SwiGLU、RoPE/KV/GQA、GDN、GPU ArgmaxもPASSでした。生ログ: `benchmarks/raw/20261202-ps5-kernel-bench.log`。モデルのPrefill/Decode、複数反復、llama.cpp比較は別途測定します。
+RMSNorm、SwiGLU、RoPE/KV/GQA、GDN、GPU ArgmaxもPASSでした。生ログ: `benchmarks/raw/20261202-ps5-kernel-bench.log`。モデルのPrefill/Decode、複数反復、llama.cpp比較は以下の別試験に記録します。
 
 ## 小型Qwenモデルの実測
 
@@ -78,13 +78,13 @@ llama-bench -m models/qwen2.5-1.5b-instruct-q8_0.gguf \
 
 | Prompt tokens | Prefill tok/s | Decode tok/s | 実生成数 |
 |---:|---:|---:|---:|
-| 128 | 48.7 | 21.3 | 128 |
-| 512 | 48.4 | 21.0 | 128 |
-| 1024 | 48.1 | 20.5 | 128 |
-| 2048 | 47.6 | 20.4 | 128 |
-| 4096 | 47.3 | 20.2 | 128 |
+| 128 | 48.70 | 21.30 | 128 |
+| 512 | 48.40 | 21.07 | 128 |
+| 1024 | 48.10 | 20.57 | 128 |
+| 2048 | 47.60 | 20.43 | 128 |
+| 4096 | 47.23 | 20.27 | 128 |
 
-各条件は現時点で1回、warmupは同じpromptのPrefillと8 decode。全5条件exit 0。3反復の平均ではない。4K時のloadは4,078ms、Prefill 86,658.85ms、decode 6,343.64ms。全重み5,837.5 MiB、観測RSS/HWM最大5,562,314,752 bytes、最小MemAvailable 7,659,421,696 bytes、DRM GTT used最大6,259,281,920 bytesだった。
+初回各1回と同じバイナリでの追加各2回を合わせた算術平均。warmupは同じpromptのPrefillと8 decodeで、全15条件exit 0、実生成数128。各run_idと反復番号は生ログのまま保持した。追加測定は`benchmarks/raw/20261202-bonsai-repeat-check/`。初回4K時のloadは4,078ms、Prefill 86,658.85ms、decode 6,343.64ms。全重み5,837.5 MiB、観測RSS/HWM最大5,562,314,752 bytes、最小MemAvailable 7,659,421,696 bytes、DRM GTT used最大6,259,281,920 bytesだった。
 
 文章品質の別試験では、5,145-tokenの資料中の指定recordから`SAKURA-7392`を正しく抽出した（Prefill 47.0、decode 19.9 tok/s、exit 0）。数学は156、Python関数は`return a + b`。日本語は指定語を含んだが「お仕事にお疲れ」と不自然な表現があり、流暢性を合格扱いしない。入力・回答・判定は`benchmarks/bonsai-quality.json`と対応するraw directoryに保存した。これらの生成にはthinking区間も含まれる。
 
@@ -97,9 +97,29 @@ llama.cpp b12921では同一Bonsaiの128-token Prefillが223.83 tok/s、depth 0 
 
 補足として、既存PS5LMの`ps5lm-benchmarks/results/performance.csv`（2026-12-01、run `dec01-inkling-2-mini-16384-q4_0`）は、Omko Q2_K・KV Q4_0・MTP offの短文でPrefill中央値55.72、Decode中央値26.65 tok/s（各3件）を記録している。これはPS5ネイティブOS、別GGUF、別KV形式、別入力の過去測定であり、今回のBonsai/Linuxとエンジンだけの速度差として比較しない。
 
-## 収集方法
+## 8K〜32Kの文章からの情報抽出
 
-### DFlash2 / DSparkの3反復比較
+資料中央に置いた合成のcatalogue labelを答える試験を、長さを増やしながら実行した。各1件で、3件とも最終回答は`SAKURA-7392`と完全一致した。通常生成、greedy、最大256生成、同じBonsaiを使用した。
+
+| 入力tokens | context上限 | Prefill tok/s | Prefill時間 | Decode tok/s | 実生成数 |
+|---:|---:|---:|---:|---:|---:|
+| 8,543 | 16,384 | 46.5 | 183.6秒 | 19.7 | 74 |
+| 16,703 | 32,768 | 45.5 | 366.9秒 | 19.6 | 85 |
+| 32,343 | 32,768 | 43.0 | 751.3秒 | 19.0 | 85 |
+
+32Kは動作するが、入力処理だけで約12.5分かかる。広い長文理解の品質評価や3反復平均ではなく、指定位置の情報抽出1件ずつの結果として扱う。別の8,546-token試験ではラベルをthinking中に識別したものの、192生成の上限で最終回答に到達しなかった。この失敗例も保持した。
+
+32Kの観測RSS/HWM最大は5,620,256,768 bytes、最小MemAvailable 6,895,108,096 bytes、DRM GTT used最大7,054,086,144 bytes、VRAM used最大493,580,288 bytes。プロセスVmSwapは0。システム空きは残るがGTT上限は7,568,859,136 bytesなので、追加Draftや多数のprefix snapshotが同時に収まるとは仮定しない。
+
+```sh
+python3 run_ps5_long_context.py --binary ./vulkan_tf-api-validation \
+  --model models/bonsai_6g1-step60.gguf --sampler measure-ps5-run.py \
+  --output catalogue-long-context-new
+```
+
+集計は`benchmarks/bonsai-long-context.json`とCSV、入力・出力・メモリ推移は`benchmarks/raw/20261202-catalogue-long-context/`。
+
+## DFlash2 / DSparkの3反復比較
 
 同じBonsai、同じ数式・コードのprompt、greedy、context 512、最大192 tokens、device 0で、通常生成と各Draftを3回ずつ逐次実行した。計18回がexit 0で、thinkingを含む出力バイト列はすべて通常生成と一致した。
 
@@ -125,9 +145,11 @@ python3 run_ps5_speculation.py --binary ./vulkan_tf-api-validation \
 
 集計は`benchmarks/bonsai-speculation.json`とCSV、全runは`benchmarks/raw/20261202-speculation-comparison/`。非ゼロ温度の完全一致は要求せず、既存のrejection samplingの単体テストと別の実機動作確認で扱う。
 
-### API
+## APIの実測
 
 APIの応答・入力検査・SSE・キャンセル・prefix再利用と、回答品質の制限は[API手順と結果](ps5-api.md)に記録した。
+
+## 収集方法
 
 PS5 上でビルド済みバイナリとローカルのモデルを指定します。既定で各 prompt 長（128, 512, 1024, 2048, 4096）を 3 回、128 token 生成で測ります。`model-bench` の synthetic token 入力を使うため、これはモデル品質や API の end-to-end 性能の代替ではありません。
 
@@ -148,7 +170,7 @@ VULKAN_TF_BIN=/path/to/vulkan_tf \
 
 ## 比較の扱い
 
-主比較は、同じ PS5 Linux・同じ GGUF・同じ tokenizer/chat template・同じ context・同じ生成数・同じサンプリング・同じ同時実行数で測った llama.cpp Vulkan です。TensorFold の `model-bench` は llama.cpp 側の同等な prefill/decode 測定と条件を合わせ、API の比較では両者を loopback API で起動し、同じ request body を使います。
+主比較は、同じ PS5 Linux・同じ GGUF・同じ tokenizer/chat template・同じ context・同じ生成数・同じサンプリング・同じ同時実行数で測った llama.cpp Vulkan です。TensorFold の `model-bench` は llama.cpp 側の同等な prefill/decode 測定と条件を合わせ、APIを両エンジンで比較する場合はloopbackで同じrequest bodyを使います。今回はTensorFoldのAPI機能を検証し、llama.cppとはCLIで比較しました。
 
 `LLAMA_CPP_BENCH_BIN` と `LLAMA_CPP_MODEL` を両方設定すると、同じ prompt 長・生成数・反復数で `llama-bench -m MODEL -p LEN -n TOKENS -r REPS -o json` を実行し、raw log と `results.json` の `comparisons` に保存します。llama.cpp の JSON schema は TensorFold の `model-bench` と同一ではないため、数値を推測して混在させません。比較表は各 raw log の実際の測定項目・モデル・量子化・renderer を確認してから作成します。
 
@@ -166,7 +188,7 @@ curl http://127.0.0.1:8080/v1/models
 curl http://127.0.0.1:8080/health
 ```
 
-開発 PC から試す必要がある場合も、既存の SSH local forwarding を使用し、`0.0.0.0` bind、ルーター設定、外部公開は行いません。`/v1/chat/completions` は greedy の短い要求、SSE、system prompt、多ターン、異常入力を順に確認し、各 request/response を秘密情報を除いて raw 記録に残します。
+SSH local forwardingが利用可能な環境ではそれを優先します。今回の既存SSH設定では禁止されていたため、実機上のHTTPクライアントをSSH経由で実行しました。`0.0.0.0` bind、ルーター設定、外部公開は行いません。`/v1/chat/completions` は greedy の短い要求、SSE、system prompt、多ターン、異常入力を順に確認し、各 request/response を秘密情報を除いて raw 記録に残します。
 
 ## 受け入れ条件
 
@@ -178,3 +200,21 @@ curl http://127.0.0.1:8080/health
 ## センサーの取得限界
 
 この実機のcard0で`gpu_busy_percent`、`pp_dpm_sclk`、`pp_dpm_mclk`、hwmonの`temp1_input`/`power1_average`を確認したが、読み取り可能な値はなかった。GPU使用率、動作クロック、温度、消費電力の数値は未取得で、速度から推定しない。OS設定変更や追加driver導入は行っていない。
+
+## 次の最適化候補
+
+- raw Q1/Q2のPrefillはscalar GEMVを行ごとに実行するため、32 rows間で重みを再利用するタイル化GEMMが候補。今回の実測は約47 tok/sで、llama.cppのbatch32・4Kの約146 tok/sとの差が大きい。
+- 低ビットブロックのscaleとpacked byteを共有して複数要素をまとめて復号する。現行の単要素読み取りからの改善は、既存CPU参照テストと同条件A/Bで評価する。
+- Draft付きの数学profileではtarget verifyがcommit＋draftより長い。Draft深度の単一変更やtargetの複数行処理を優先し、採用率だけで高速化と判断しない。
+- rawモデルでは現在dense部も毎回再パックする。raw形式を保持するcache descriptorとdense cacheの分離は、ロード時間短縮の候補。
+- 日本語・Tool Callingの差は、同一GGUFでもdense部の再量子化と計算順序が異なるため、モデル固有の問題と断定せず、token/logitを照合して原因を絞る。
+
+いずれも今回の実装済み高速化とは区別する。OSのcacheを落とした厳密なcold-load比較、フェーズごとのVulkan heap usage、全入力に対する品質保証は未取得。
+
+## 追加の実機確認
+
+Paged KVを有効にした512-contextの短文は60 tokens、20.9 tok/sで成功し、通常KVの生成バイト列と一致した。長文やAPI snapshotをPaged KVへ切り替えた検証ではないため、既定設定は変更していない。
+
+温度0.7・seed 42の数学例では、DFlash2は48 tokens / 15.2 tok/s、DSparkは49 tokens / 13.2 tok/sで正常終了し、最終回答はどちらも156だった。サンプル本文は異なる。温度0.7の通常生成との同条件比較ではないため、高速化率は示さない。既存rejection samplingの単体テストも通過したが、1例で分布の一致を実証したとは扱わない。
+
+要約は`benchmarks/bonsai-additional-checks.json`、生ログは同名のrawディレクトリを参照。

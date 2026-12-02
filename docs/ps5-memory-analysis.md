@@ -45,3 +45,9 @@ TensorFoldはUMA=true、external host memory import対応、最大単一割当4 
 PS5LMの2026-11-29の「Vulkan空き約11.0 GiB」は別アプリ起動ログであり、TensorFoldの予算、使用量、KV伸長時ピークの根拠にはしない。
 
 Draftの追加重みはDFlash2 407.3 MiB、DSpark 365.0 MiB。初回変換を含む全プロセスRSS/HWM観測は6.74 GB / 6.36 GBとなり、warm実行より増えた。非device-localなhost importも含むため、RSSだけでGPU常駐量を表さない。数値と生ログは`ps5-benchmark.md`の投機的生成節を参照。
+
+## 32Kまでの観測
+
+通常生成の8,543 / 16,703 / 32,343-token入力が正常終了した。32KでRSS/HWM最大5,620,256,768 bytes、最小MemAvailable 6,895,108,096 bytes、DRM GTT used最大7,054,086,144 bytes、VRAM used最大493,580,288 bytes。プロセスVmSwapは0。詳細は`benchmarks/bonsai-long-context.json`とrawの`memory.jsonl`にある。
+
+GTT total 7,568,859,136 bytesに対する余地は約491 MiBで、Draftや複数prefix snapshotを同時に増やす余裕を保証しない。通常KVは8Kから32Kへ段階的に確認し、Paged KVは短文のみ試験した。実行中のVulkan heap budget/usageを継続取得した結果ではなく、DRM全体のサンプル観測である。
