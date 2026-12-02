@@ -992,6 +992,10 @@ pub const ServerEngine = struct {
                 sendError(sock, 400, "invalid_request_error", "messages must be an array");
                 return;
             }
+            if (msgs_val.array.items.len == 0) {
+                sendError(sock, 400, "invalid_request_error", "messages must not be empty");
+                return;
+            }
             var msgs = try self.a.alloc(Tokenizer.ChatMessage, msgs_val.array.items.len);
             defer self.a.free(msgs);
             var tmp_strs: std.ArrayList([]u8) = .empty;
