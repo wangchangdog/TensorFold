@@ -88,10 +88,18 @@ if [ "$drm_seen" = yes ] && [ "$amd_drm_state" = unknown ]; then amd_drm_state=n
 put amd_drm_device "$amd_drm_state"
 
 if [ "$(sed -n 's/^vulkaninfo_exit=//p' "$summary")" = 0 ]; then
-  grep -Ei 'VK_EXT_memory_budget|heapBudget|heapUsage|heap budget|heap usage' "$out/vulkaninfo.txt" > "$out/vulkan_heap_budget_usage.txt" 2>/dev/null || true
+  # Preserve device/heap identity: current vulkaninfo prints bare budget/usage
+  # fields inside memoryHeaps, rather than heapBudget/heapUsage labels.
+  awk '
+    /^GPU[0-9]+:/ || /^[[:space:]]*deviceName[[:space:]]*=/ { print }
+    /VK_EXT_memory_budget|heapBudget|heapUsage|heap budget|heap usage/ { print }
+    /^VkPhysicalDeviceMemoryProperties:/ { memory = 1 }
+    /^memoryTypes:/ { memory = 0 }
+    memory { print }
+  ' "$out/vulkaninfo.txt" > "$out/vulkan_heap_budget_usage.txt"
   if grep -q 'VK_EXT_memory_budget' "$out/vulkaninfo.txt" 2>/dev/null; then
     put vk_ext_memory_budget advertised
-    if grep -Eqi 'heapBudget|heap budget' "$out/vulkan_heap_budget_usage.txt" && grep -Eqi 'heapUsage|heap usage' "$out/vulkan_heap_budget_usage.txt"; then
+    if grep -Eqi 'heapBudget|heap budget|^[[:space:]]*budget[[:space:]]*=' "$out/vulkan_heap_budget_usage.txt" && grep -Eqi 'heapUsage|heap usage|^[[:space:]]*usage[[:space:]]*=' "$out/vulkan_heap_budget_usage.txt"; then
       put heap_budget_usage captured_in_vulkaninfo_text
     else
       put heap_budget_usage requires_vulkan_api_query
@@ -107,7 +115,7 @@ fi
 
 if [ -n "${HOME:-}" ]; then
   discover model_candidates sh -c 'for root do [ -d "$root" ] || continue; find "$root" -maxdepth 4 -type f \( -iname "*.gguf" -o -iname "*.safetensors" -o -iname "*.tffpw" \) -print 2>/dev/null; done' sh "$HOME/models" "$HOME/.cache" /opt/models /mnt /media
-  discover llama_cpp_paths sh -c 'for root do [ -d "$root" ] || continue; find "$root" -maxdepth 5 -type f \( -name llama-cli -o -name main -o -name llama-server \) -print 2>/dev/null; done' sh "$HOME" /opt /usr/local
+  discover llama_cpp_paths sh -c 'for root do [ -d "$root" ] || continue; find "$root" -maxdepth 5 -type f -perm -100 \( -name llama-cli -o -name main -o -name llama-server \) -print 2>/dev/null; done' sh "$HOME" /opt /usr/local
 else
   put model_candidates_status unknown
   put llama_cpp_paths_status unknown
