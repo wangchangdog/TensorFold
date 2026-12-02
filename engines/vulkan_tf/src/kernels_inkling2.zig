@@ -148,21 +148,29 @@ fn emitSitu(b: *Builder, g: u32, u: u32) u32 {
     return b.fmul(g_term, u_term);
 }
 
-// GGML Q1_0/Q2_0 retain their 18-byte blocks, including the FP16 scale.
-// Byte loads avoid over-reading the final block and require no padding.
-fn loadLowbit(b: *Builder, row_base: u32, k: u32, comptime bits: u32) u32 {
-    const block_shift = if (bits == 1) 7 else 6;
-    const byte_shift = if (bits == 1) 3 else 2;
-    const block = b.shr32(k, b.constU32(block_shift));
-    const base = b.addrOff(row_base, b.mulU64(b.u32ToU64(block), b.constU64(18)));
-    const within = b.and32(k, b.constU32((1 << block_shift) - 1));
-    const byte_off = b.uadd(b.constU32(2), b.shr32(within, b.constU32(byte_shift)));
-    const byte = b.uConvert(b.typeU32(), b.loadU8(b.addrOff(base, b.u32ToU64(byte_off))));
-    const shift = b.umul(b.and32(within, b.constU32((1 << byte_shift) - 1)), b.constU32(bits));
-    const q = b.uToF(b.typeF32(), b.and32(b.shr32(byte, shift), b.constU32((1 << bits) - 1)));
-    const v = if (bits == 1) b.fsub(b.fmul(q, b.constF32(2)), b.constF32(1)) else b.fsub(q, b.constF32(1));
-    return b.fmul(b.loadF16AsF32(base), v);
-}
+// Each wave consumes one complete 18-byte GGML block per iteration. Keep
+// the scale in a register across the lane's 2 (Q2) or 4 (Q1) FMAs.
+const LowbitBlock = struct {
+    payload: u32,
+    scale: u32,
+
+    fn load(b: *Builder, row: u32, block: u32, lane: u32, comptime bits: u32) LowbitBlock {
+        const base = b.addrOff(row, b.u32ToU64(b.umul(block, b.constU32(18))));
+        const byte = b.shr32(lane, b.constU32(if (bits == 1) 3 else 2));
+        return .{
+            .payload = b.addrOff(base, b.u32ToU64(b.uadd(b.constU32(2), byte))),
+            .scale = b.loadF16AsF32(base),
+        };
+    }
+
+    fn weight(self: LowbitBlock, b: *Builder, shift: u32, comptime bits: u32, comptime part: u32) u32 {
+        const addr = b.addrOff(self.payload, b.constU64(part * 4 * bits));
+        const byte = b.uConvert(b.typeU32(), b.loadU8(addr));
+        const q = b.uToF(b.typeF32(), b.and32(b.shr32(byte, shift), b.constU32((1 << bits) - 1)));
+        const v = if (bits == 1) b.fsub(b.fmul(q, b.constF32(2)), b.constF32(1)) else b.fsub(q, b.constF32(1));
+        return b.fmul(self.scale, v);
+    }
+};
 
 // Same slots and output layout as the QK4 GU kernel. One output per wave.
 pub fn buildInk2MoeGuSituLowbit(a: std.mem.Allocator, comptime bits: u32) ![]u32 {
@@ -193,15 +201,27 @@ pub fn buildInk2MoeGuSituLowbit(a: std.mem.Allocator, comptime bits: u32) ![]u32
     const xr = b.addr2D(x, row, h, b.constU32(0), 2);
     const ag = b.declVarInit(b.typeF32(), b.constF32(0));
     const au = b.declVarInit(b.typeF32(), b.constF32(0));
-    const kv = b.declVarInit(b.typeU32(), lane);
+    const block_size = 128 / bits;
+    const blocks = b.shr32(h, b.constU32(if (bits == 1) 7 else 6));
+    const shift = b.umul(b.and32(lane, b.constU32(8 / bits - 1)), b.constU32(bits));
+    const bv = b.declVarInit(b.typeU32(), b.constU32(0));
     const lp = b.loopBegin();
-    const k = b.loadVar(kv, b.typeU32());
-    loopCondDontUnroll(&b, lp, b.uLt(k, h));
-    const xv = b.loadF32(b.addrF32(xr, k));
-    b.storeVar(ag, b.fma(loadLowbit(&b, gate, k, bits), xv, b.loadVar(ag, b.typeF32())));
-    b.storeVar(au, b.fma(loadLowbit(&b, up, k, bits), xv, b.loadVar(au, b.typeF32())));
+    const block = b.loadVar(bv, b.typeU32());
+    loopCondDontUnroll(&b, lp, b.uLt(block, blocks));
+    const k = b.uadd(b.umul(block, b.constU32(block_size)), lane);
+    const gb = LowbitBlock.load(&b, gate, block, lane, bits);
+    const ub = LowbitBlock.load(&b, up, block, lane, bits);
+    var gsum = b.loadVar(ag, b.typeF32());
+    var usum = b.loadVar(au, b.typeF32());
+    inline for (0..block_size / 32) |part| {
+        const xv = b.loadF32(b.addrF32(xr, b.uadd(k, b.constU32(part * 32))));
+        gsum = b.fma(gb.weight(&b, shift, bits, part), xv, gsum);
+        usum = b.fma(ub.weight(&b, shift, bits, part), xv, usum);
+    }
+    b.storeVar(ag, gsum);
+    b.storeVar(au, usum);
     b.loopContinue(lp);
-    b.storeVar(kv, b.uadd(b.loadVar(kv, b.typeU32()), b.constU32(32)));
+    b.storeVar(bv, b.uadd(block, b.constU32(1)));
     b.loopEnd(lp);
     const gv = reduceWave32(&b, b.loadVar(ag, b.typeF32()));
     const uv = reduceWave32(&b, b.loadVar(au, b.typeF32()));
@@ -243,13 +263,23 @@ pub fn buildInk2MoeDownCombineLowbit(a: std.mem.Allocator, comptime bits: u32) !
     const weights = b.addrOff(w, b.mulU64(b.u32ToU64(wr), stride));
     const xr = b.addr2D(act, idx, i, b.constU32(0), 2);
     const acc = b.declVarInit(b.typeF32(), b.constF32(0));
-    const kv = b.declVarInit(b.typeU32(), lane);
+    const block_size = 128 / bits;
+    const blocks = b.shr32(i, b.constU32(if (bits == 1) 7 else 6));
+    const shift = b.umul(b.and32(lane, b.constU32(8 / bits - 1)), b.constU32(bits));
+    const bv = b.declVarInit(b.typeU32(), b.constU32(0));
     const lp = b.loopBegin();
-    const k = b.loadVar(kv, b.typeU32());
-    loopCondDontUnroll(&b, lp, b.uLt(k, i));
-    b.storeVar(acc, b.fma(loadLowbit(&b, weights, k, bits), b.loadF32(b.addrF32(xr, k)), b.loadVar(acc, b.typeF32())));
+    const block = b.loadVar(bv, b.typeU32());
+    loopCondDontUnroll(&b, lp, b.uLt(block, blocks));
+    const k = b.uadd(b.umul(block, b.constU32(block_size)), lane);
+    const wb = LowbitBlock.load(&b, weights, block, lane, bits);
+    var partial = b.loadVar(acc, b.typeF32());
+    inline for (0..block_size / 32) |part| {
+        const xv = b.loadF32(b.addrF32(xr, b.uadd(k, b.constU32(part * 32))));
+        partial = b.fma(wb.weight(&b, shift, bits, part), xv, partial);
+    }
+    b.storeVar(acc, partial);
     b.loopContinue(lp);
-    b.storeVar(kv, b.uadd(b.loadVar(kv, b.typeU32()), b.constU32(32)));
+    b.storeVar(bv, b.uadd(block, b.constU32(1)));
     b.loopEnd(lp);
     const dot = reduceWave32(&b, b.loadVar(acc, b.typeF32()));
     b.storeVar(sum, b.fma(dot, b.loadF32(b.addrF32(rw, idx)), b.loadVar(sum, b.typeF32())));

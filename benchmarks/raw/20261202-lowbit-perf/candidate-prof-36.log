@@ -1,0 +1,52 @@
+Inkling raw Q1/Q2 experts: 5159780352 bytes imported without a GPU copy; total weights: 6121021440 bytes; packed cache disabled
+=== Pipeline ink2_attn_res | Executable 0: compute (subgroupSize=64) ===
+=== Pipeline ink2_loop_messages | Executable 0: compute (subgroupSize=64) ===
+=== Pipeline ink2_loop_norm_pair | Executable 0: compute (subgroupSize=64) ===
+=== Pipeline ink2_loop_norm_qkv_f32 | Executable 0: compute (subgroupSize=64) ===
+=== Pipeline ink2_loop_ctrl_down | Executable 0: compute (subgroupSize=32) ===
+=== Pipeline ink2_loop_ctrl_apply | Executable 0: compute (subgroupSize=32) ===
+=== Pipeline ink2_short_conv | Executable 0: compute (subgroupSize=64) ===
+=== Pipeline ink2_short_conv_prefill | Executable 0: compute (subgroupSize=64) ===
+=== Pipeline ink2_conv_attn_part | Executable 0: compute (subgroupSize=64) ===
+=== Pipeline ink2_conv_attn_part_prefill | Executable 0: compute (subgroupSize=64) ===
+=== Pipeline ink2_conv_mlp_part | Executable 0: compute (subgroupSize=64) ===
+=== Pipeline ink2_conv_mlp_part_prefill | Executable 0: compute (subgroupSize=64) ===
+=== Pipeline ink2_conv_hist_update | Executable 0: compute (subgroupSize=64) ===
+=== Pipeline ink2_attn_prep | Executable 0: compute (subgroupSize=32) ===
+=== Pipeline ink2_attn_prep_prefill | Executable 0: compute (subgroupSize=32) ===
+=== Pipeline ink2_attn | Executable 0: compute (subgroupSize=32) ===
+=== Pipeline ink2_attn_decode | Executable 0: compute (subgroupSize=32) ===
+=== Pipeline ink2_attn_decode_reduce | Executable 0: compute (subgroupSize=32) ===
+=== Pipeline ink2_router_logits | Executable 0: compute (subgroupSize=32) ===
+=== Pipeline ink2_router_topk | Executable 0: compute (subgroupSize=64) ===
+=== Pipeline ink2_moe_gu_situ | Executable 0: compute (subgroupSize=32) ===
+=== Pipeline ink2_moe_down_comb | Executable 0: compute (subgroupSize=32) ===
+=== Pipeline ink2_moe_bucket_par_hist | Executable 0: compute (subgroupSize=64) ===
+=== Pipeline ink2_moe_bucket_par_prefix | Executable 0: compute (subgroupSize=64) ===
+=== Pipeline ink2_moe_bucket_par_scatter | Executable 0: compute (subgroupSize=64) ===
+=== Pipeline ink2_moe_bucket_gemv_gu | Executable 0: compute (subgroupSize=32) ===
+=== Pipeline ink2_moe_bgemv_gu_m4 | Executable 0: compute (subgroupSize=32) ===
+=== Pipeline ink2_moe_bgemv_gu_f16_m4 | Executable 0: compute (subgroupSize=32) ===
+=== Pipeline ink2_moe_bucket_gemv_dn | Executable 0: compute (subgroupSize=32) ===
+=== Pipeline ink2_moe_bgemv_dn_f16_m4 | Executable 0: compute (subgroupSize=32) ===
+=== Pipeline ink2_moe_bgemv_dn_f16_in_m4 | Executable 0: compute (subgroupSize=32) ===
+=== Pipeline gemv_qk4 | Executable 0: compute (subgroupSize=32) ===
+=== Pipeline ink2_gemv_qk4_row2 | Executable 0: compute (subgroupSize=32) ===
+=== Pipeline ink2_rms_norm_wave | Executable 0: compute (subgroupSize=64) ===
+=== Pipeline ink2_rms_norm_f16_inout | Executable 0: compute (subgroupSize=32) ===
+=== Pipeline ink2_gemm_qk4_m8_burst | Executable 0: compute (subgroupSize=32) ===
+=== Pipeline ink2_moe_unbucket_f16 | Executable 0: compute (subgroupSize=32) ===
+Device   : AMD Custom Zen 2 (Oberon) (RADV GFX1013) (arch=inkling2_loop, wmma=false, uma=true, tfq3=false, cache_hit=false)
+Weights  : 5837.5 MiB loaded in 4585 ms
+INK2_PROF rows=4 pos=32 total=57.57ms embed=8.4us visits48=56.04ms lm_head=1.53ms cpu_rec=397us
+  v1_loc_ung: msg=0 pre=6 proj=151 convKV=3 attn=11 o=58 mid=9 rtr=17 gu=405 dn=289 post=3 | tot=950us
+  v5_glb_ung: msg=0 pre=6 proj=463 convKV=3 attn=11 o=57 mid=8 rtr=18 gu=406 dn=289 post=2 | tot=1265us
+  v18_loc_gat: msg=54 pre=43 proj=149 convKV=2 attn=10 o=57 mid=28 rtr=18 gu=482 dn=396 post=3 | tot=1242us
+  v23_glb_gat: msg=0 pre=47 proj=462 convKV=3 attn=11 o=57 mid=28 rtr=17 gu=482 dn=395 post=3 | tot=1505us
+INK2_PROF rows=4 pos=32 total=57.55ms embed=7.4us visits48=56.02ms lm_head=1.52ms cpu_rec=248us
+  v1_loc_ung: msg=0 pre=6 proj=151 convKV=3 attn=11 o=57 mid=8 rtr=17 gu=408 dn=289 post=3 | tot=953us
+  v5_glb_ung: msg=0 pre=6 proj=461 convKV=3 attn=10 o=57 mid=8 rtr=18 gu=405 dn=289 post=3 | tot=1260us
+  v18_loc_gat: msg=53 pre=41 proj=150 convKV=2 attn=10 o=57 mid=29 rtr=18 gu=483 dn=396 post=3 | tot=1242us
+  v23_glb_gat: msg=0 pre=47 proj=461 convKV=3 attn=10 o=57 mid=28 rtr=18 gu=482 dn=394 post=3 | tot=1503us
+Prefill  : 36 tok in 464.26 ms (77.5 tok/s)
+Decode   : 8 tok in 300.70 ms (26.6 tok/s, 37.59 ms/tok, last_tok=46962)

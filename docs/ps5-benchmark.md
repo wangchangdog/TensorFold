@@ -218,3 +218,5 @@ Paged KVを有効にした512-contextの短文は60 tokens、20.9 tok/sで成功
 温度0.7・seed 42の数学例では、DFlash2は48 tokens / 15.2 tok/s、DSparkは49 tokens / 13.2 tok/sで正常終了し、最終回答はどちらも156だった。サンプル本文は異なる。温度0.7の通常生成との同条件比較ではないため、高速化率は示さない。既存rejection samplingの単体テストも通過したが、1例で分布の一致を実証したとは扱わない。
 
 要約は`benchmarks/bonsai-additional-checks.json`、生ログは同名のrawディレクトリを参照。
+
+Q1/Q2のスケール読み込みをまとめた後続実装については、[同一入力での新旧・llama.cpp比較](ps5-lowbit-performance.md)を参照。
