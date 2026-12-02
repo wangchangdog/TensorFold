@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build the unmodified standalone engine for x86-64 Linux.
+# Build the standalone engine for x86-64 Linux.
 set -euo pipefail
 root=$(cd "$(dirname "$0")/.." && pwd)
 zig=$(command -v "${ZIG:-zig}") || { echo "Set ZIG to the compiler named in .zig-version" >&2; exit 1; }

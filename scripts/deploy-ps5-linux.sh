@@ -8,7 +8,7 @@ host=$2
 case "$config" in /*) ;; *) config="$PWD/$config";; esac
 root=$(cd "$(dirname "$0")/.." && pwd)
 cd "$root"
-files=(engines/vulkan_tf/zig-out/bin/vulkan_tf engines/vulkan_tf/zig-out/lib/libvulkantf.so scripts/{probe,benchmark,serve}-ps5-linux.sh)
+files=(engines/vulkan_tf/zig-out/bin/vulkan_tf engines/vulkan_tf/zig-out/lib/libvulkantf.so scripts/{probe,benchmark,serve}-ps5-linux.sh scripts/measure-ps5-run.py)
 for f in "${files[@]}"; do [[ -r $f ]] || { echo "Missing $f" >&2; exit 1; }; done
 target=(ssh -F "$config" -o BatchMode=yes -o StrictHostKeyChecking=yes "$host")
 # An empty, private directory avoids replacing an installation in use.
