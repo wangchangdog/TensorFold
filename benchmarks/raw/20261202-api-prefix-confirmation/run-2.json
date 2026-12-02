@@ -1,0 +1,48 @@
+{
+  "status": 200,
+  "request": {
+    "model": "ps5-vulkan-tf",
+    "messages": [
+      {
+        "role": "system",
+        "content": "The sky is blue and the grass is green.\nThe sky is blue and the grass is green.\nThe sky is blue and the grass is green.\nThe sky is blue and the grass is green.\nThe sky is blue and the grass is green.\nThe sky is blue and the grass is green.\nThe sky is blue and the grass is green.\nThe sky is blue and the grass is green.\nThe sky is blue and the grass is green.\nThe sky is blue and the grass is green.\nThe sky is blue and the grass is green.\nThe sky is blue and the grass is green.\nThe sky is blue and the grass is green.\nThe sky is blue and the grass is green.\nThe sky is blue and the grass is green.\nThe sky is blue and the grass is green.\nThe sky is blue and the grass is green.\nThe sky is blue and the grass is green.\nThe sky is blue and the grass is green.\nThe sky is blue and the grass is green.\nThe sky is blue and the grass is green.\nThe sky is blue and the grass is green.\nThe sky is blue and the grass is green.\nThe sky is blue and the grass is green.\nThe sky is blue and the grass is green.\nThe sky is blue and the grass is green.\nThe sky is blue and the grass is green.\nThe sky is blue and the grass is green.\nThe sky is blue and the grass is green.\nThe sky is blue and the grass is green.\nThe sky is blue and the grass is green.\nThe sky is blue and the grass is green.\nThe sky is blue and the grass is green.\nThe sky is blue and the grass is green.\nThe sky is blue and the grass is green.\nThe sky is blue and the grass is green.\nThe sky is blue and the grass is green.\nThe sky is blue and the grass is green.\nThe sky is blue and the grass is green.\nThe sky is blue and the grass is green.\nThe sky is blue and the grass is green.\nThe sky is blue and the grass is green.\nThe sky is blue and the grass is green.\nThe sky is blue and the grass is green.\nThe sky is blue and the grass is green.\nThe sky is blue and the grass is green.\nThe sky is blue and the grass is green.\nThe sky is blue and the grass is green.\nThe sky is blue and the grass is green.\nThe sky is blue and the grass is green.\n"
+      },
+      {
+        "role": "user",
+        "content": "What is 12 multiplied by 13? Answer with the number only."
+      }
+    ],
+    "temperature": 0,
+    "reasoning_effort": "none",
+    "max_tokens": 128
+  },
+  "response": {
+    "id": "vulkan_tf",
+    "object": "chat.completion",
+    "model": "ps5-vulkan-tf",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "156",
+          "reasoning_content": "The user asks for 12 multiplied by 13. That's 12*13 = 156. They want the number only. The repeated \"The sky is blue and the grass is green\" is likely a distractor. Answer with number only."
+        },
+        "finish_reason": "stop"
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 581,
+      "completion_tokens": 59,
+      "total_tokens": 640,
+      "cached_tokens": 563,
+      "rounds": 59,
+      "drafts_accepted": 0,
+      "drafts_proposed": 0,
+      "prefill_ms": 439.22,
+      "decode_ms": 2814.58,
+      "tok_per_sec": 20.6
+    }
+  },
+  "elapsed_seconds": 3.2544712970002365
+}

@@ -1,0 +1,65 @@
+[
+  {
+    "name": "health",
+    "status": 200,
+    "elapsed_seconds": 0.002301285000612552
+  },
+  {
+    "name": "models",
+    "status": 200,
+    "elapsed_seconds": 0.00028103900058340514
+  },
+  {
+    "name": "invalid-json",
+    "status": 400,
+    "elapsed_seconds": 0.00022400800025934586
+  },
+  {
+    "name": "empty-messages",
+    "status": 200,
+    "elapsed_seconds": 9.151039821999802
+  },
+  {
+    "name": "math",
+    "status": 200,
+    "elapsed_seconds": 3.0075457189996087
+  },
+  {
+    "name": "math-repeat",
+    "status": 200,
+    "elapsed_seconds": 3.0079852520002532
+  },
+  {
+    "name": "multi-turn",
+    "status": 200,
+    "elapsed_seconds": 4.429536053999982
+  },
+  {
+    "name": "stream",
+    "status": 200,
+    "first_token_seconds": 0.5169966959992962,
+    "elapsed_seconds": 3.225794307999422
+  },
+  {
+    "name": "system-japanese",
+    "status": 200,
+    "elapsed_seconds": 9.805735059999279
+  },
+  {
+    "name": "tools",
+    "status": 200,
+    "elapsed_seconds": 11.664287335000154
+  },
+  {
+    "name": "cancel-stream",
+    "status": 200,
+    "cancelled_after_first_token": true,
+    "first_token_seconds": 0.6567341019999731,
+    "elapsed_seconds": 0.6567864890002966
+  },
+  {
+    "name": "health-after-cancel",
+    "status": 200,
+    "elapsed_seconds": 0.09325047899983474
+  }
+]

@@ -1,0 +1,1 @@
+Write a Python function named add that returns a + b. Only output the code.

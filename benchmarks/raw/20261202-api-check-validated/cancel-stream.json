@@ -1,0 +1,31 @@
+{
+  "name": "cancel-stream",
+  "path": "/v1/chat/completions",
+  "request": {
+    "model": "ps5-vulkan-tf",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Count from 1 to 1000, one number per line."
+      }
+    ],
+    "max_tokens": 384,
+    "temperature": 0,
+    "reasoning_effort": "none",
+    "stream": true
+  },
+  "raw_request": null,
+  "status": 200,
+  "headers": {
+    "Content-Type": "text/event-stream",
+    "Cache-Control": "no-cache",
+    "Access-Control-Allow-Origin": "*",
+    "Connection": "close"
+  },
+  "cancelled_after_first_token": true,
+  "chunks": [
+    "{\"id\":\"vulkan_tf\",\"object\":\"chat.completion.chunk\",\"model\":\"ps5-vulkan-tf\",\"choices\":[{\"index\":0,\"delta\":{\"reasoning_content\":\"The\"},\"finish_reason\":null}]}"
+  ],
+  "first_token_seconds": 0.6581755029992564,
+  "elapsed_seconds": 0.658233318999919
+}

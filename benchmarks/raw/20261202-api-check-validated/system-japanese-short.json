@@ -1,0 +1,57 @@
+{
+  "name": "system-japanese-short",
+  "path": "/v1/chat/completions",
+  "request": {
+    "model": "ps5-vulkan-tf",
+    "messages": [
+      {
+        "role": "system",
+        "content": "Reply in Japanese."
+      },
+      {
+        "role": "user",
+        "content": "Say thank you to a friend in one short sentence."
+      }
+    ],
+    "max_tokens": 256,
+    "temperature": 0,
+    "reasoning_effort": "none"
+  },
+  "raw_request": null,
+  "status": 200,
+  "headers": {
+    "Content-Type": "application/json",
+    "Content-Length": "921",
+    "Access-Control-Allow-Origin": "*",
+    "Connection": "close"
+  },
+  "response": {
+    "id": "vulkan_tf",
+    "object": "chat.completion",
+    "model": "ps5-vulkan-tf",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "友だ、ありがとう。",
+          "reasoning_content": "The user asks to say thank you to a friend in one short sentence. They want a Japanese reply. Need answer likely just the sentence. Need be careful: \"Say thank you to a friend\" means provide a short Japanese thank-you sentence. Could say \"ありがとう。\" or \"友だ、ありがとう。\" One short sentence. Since user says reply in Japanese, final should be Japanese only. Need maybe include no extra explanation. Use one short sentence. \"友だ、ありがとう。\" is one short sentence. Good."
+        },
+        "finish_reason": "stop"
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 31,
+      "completion_tokens": 118,
+      "total_tokens": 149,
+      "cached_tokens": 0,
+      "rounds": 118,
+      "drafts_accepted": 0,
+      "drafts_proposed": 0,
+      "prefill_ms": 639.4,
+      "decode_ms": 5558.01,
+      "tok_per_sec": 21.1
+    }
+  },
+  "elapsed_seconds": 6.197945912999785
+}

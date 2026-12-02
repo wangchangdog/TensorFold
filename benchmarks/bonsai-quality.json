@@ -1,0 +1,34 @@
+[
+  {
+    "case": "math",
+    "final_answer": "156",
+    "basic_check_passed": true,
+    "prompt_tokens": 27,
+    "raw_directory": "benchmarks/raw/20261202-bonsai-quality-math",
+    "note": "Literal thinking effort none used; correcting to numeric 0 separately."
+  },
+  {
+    "case": "japanese",
+    "final_answer": "ありがとう、今日も一日、お仕事にお疲れ。",
+    "basic_check_passed": true,
+    "prompt_tokens": 33,
+    "raw_directory": "benchmarks/raw/20261202-bonsai-quality-japanese",
+    "note": "Japanese wording is unnatural; passing keyword check is not a fluency score."
+  },
+  {
+    "case": "code",
+    "final_answer": "def add(a, b):\n    return a + b",
+    "basic_check_passed": true,
+    "prompt_tokens": 29,
+    "raw_directory": "benchmarks/raw/20261202-bonsai-quality-code",
+    "note": "Literal thinking effort none used; correcting to numeric 0 separately."
+  },
+  {
+    "case": "long-retrieval",
+    "final_answer": "SAKURA-7392",
+    "basic_check_passed": true,
+    "prompt_tokens": 5145,
+    "raw_directory": "benchmarks/raw/20261202-bonsai-quality-long-retrieval",
+    "note": "Literal thinking effort none used; correcting to numeric 0 separately."
+  }
+]

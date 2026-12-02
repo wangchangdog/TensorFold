@@ -1,0 +1,123 @@
+========================================================================
+TensorFold vulkan_tf GPU Device Info
+========================================================================
+GPU Name        : AMD Custom Zen 2 (Oberon) (RADV GFX1013)
+Vendor / Device : AMD (0x1002 / 0x13db)
+Vulkan API      : 1.4.335 (driver 0x6800008)
+Memory Topology : UMA=true | ReBAR=false | ExtHostMem=true (align=4096 B)
+VRAM / Heaps    : device_local=5.03 GiB | host_vis_local=5.03 GiB | host_cached=2.52 GiB | max_alloc=4.00 GiB
+Compute Caps    : subgroup=64 (ctrl=true, range=32..64) | BF16=false | ExecProps=true | RayQuery=true
+Hardware WMMA   : FP16xFP16+F32=false | FP16xFP16+F16=false | I8xI8+I32=false
+Queue Families  : compute=0 (queues=1) | transfer=shared | ts_period=10.000 ns
+VCN / Interop   : vdec=fam=1(q=1,h264=true,h265=true,av1=false) | venc=fam=2(q=1,h264=true,h265=true,av1=false) | ExtMemWin32=false
+XDNA / NPU      : none detected on host
+========================================================================
+[1] FP16 GEMV            (8192x8192):  0.345 ms |  388.7 GB/s | max_err=2.03e-6 [PASS]
+[2] BF16 GEMV            (8192x8192):  0.350 ms |  383.7 GB/s | max_err=2.86e-6 [PASS]
+[3] Q4 Affine g64 GEMV   (8192x8192):  0.255 ms |  148.6 GB/s raw ( 527.3 GB/s FP16-eq) | max_err=2.38e-6 [PASS]
+[3b] QK4 Packed GEMV     (8192x8192):  0.241 ms |  156.7 GB/s raw ( 556.3 GB/s FP16-eq) | max_err=2.86e-6 [PASS]
+[3c] QK4 Small-M GEMM    (8x8192x8192):  0.691 ms |   55.4 GB/s raw |  1.55 TFLOPS | max_err=4.29e-6 [PASS]
+[3d] WMMA QK4 M16 GEMM   : SKIPPED (VK_KHR_cooperative_matrix FP16->F32 unavailable)
+[4] TFQ3 + FWHT-128 GEMV (8192x8192):  0.246 ms |  136.5 GB/s raw ( 544.9 GB/s FP16-eq) | max_err=1.43e-6 [PASS]
+[5a] WMMA FP16 GEMM       : SKIPPED (VK_KHR_cooperative_matrix FP16->F32 unavailable)
+[5] SIMD FP16 GEMM       (2048x2048x2048, NT):  8.955 ms |   1.92 TFLOPS | max_err=7.63e-6 [PASS]
+[6a] Q4 Prefill GEMM     (M=64,N=4096,K=4096):  1.789 ms |   1.20 TFLOPS | max_err=1.97e-6 [PASS]
+[7a] ExtHostMem ZeroCopy (256 KiB, ext_imported=true, device_local=false): max_err=0.00e0 [PASS]
+[7b] DMA Transfer Copy   (64 MiB, compute queue):  0.334 ms |  402.0 GB/s (R+W)
+[8a] Op Check RMSNorm    (4x1024, bf16+1) : max_err=2.38e-7 [PASS]
+[8b] Op Check SwiGLU     (4096)           : max_err=9.54e-7 [PASS]
+[8c] Op Check RoPE+KV+GQA (8h/2kv, T=16)  : max_err=1.19e-7 [PASS]
+[8d] Op Check GDN Step   (2k/4v, dk=64)   : max_err=1.19e-7 [PASS]
+[8e] Op Check GPU Argmax (vocab=65536)    : got=43219 want=43219 [PASS]
+[8f] GQA Decode Wave32   (8h/2kv,hd=256,T=512):  0.044 ms |   24.3 GB/s KV (  95.1 GB/s head) | max_err=1.30e-8 [PASS]
+Inkling raw Q1_0 GPU parity: PASS, GU max_abs=1.6255798334502414e-7, down max_abs=5.294283821630566e-8 (H=2304 I=1152 rows=2 topk=8)
+Inkling raw Q2_0 GPU parity: PASS, GU max_abs=3.722209313827829e-7, down max_abs=1.003937216874709e-7 (H=2304 I=1152 rows=2 topk=8)
+------------------------------------------------------------------------
+[9] Live Pipeline Executable Stats & ISA (summary, pass --isa for full dump)
+=== Pipeline gemv_q4 | Executable 0: compute (subgroupSize=32) ===
+  Driver pipeline hash: 9302858495321161742
+  SGPRs: 108
+  VGPRs: 72
+  Spilled SGPRs: 0
+  Spilled VGPRs: 0
+  Code size: 1724
+  LDS size: 0
+  Scratch size: 0
+  Subgroups per SIMD: 14
+  Combined inputs: 0
+  Combined outputs: 0
+  Hash: 1260112445
+  Instructions: 333
+  Copies: 31
+  Branches: 8
+  Latency: 3910
+  Inverse Throughput: 1610
+  VMEM Clause: 3
+  SMEM Clause: 0
+  Pre-Sched SGPRs: 17
+  Pre-Sched VGPRs: 49
+  VALU: 273
+  SALU: 16
+  VMEM: 17
+  SMEM: 0
+  VOPD: 0
+  --- NIR Shader(s) (23500 bytes) ---
+=== Pipeline gemv_f16 | Executable 0: compute (subgroupSize=32) ===
+  Driver pipeline hash: 3524673629817271163
+  SGPRs: 108
+  VGPRs: 24
+  Spilled SGPRs: 0
+  Spilled VGPRs: 0
+  Code size: 544
+  LDS size: 0
+  Scratch size: 0
+  Subgroups per SIMD: 20
+  Combined inputs: 0
+  Combined outputs: 0
+  Hash: 3050287027
+  Instructions: 93
+  Copies: 22
+  Branches: 8
+  Latency: 2500
+  Inverse Throughput: 276
+  VMEM Clause: 3
+  SMEM Clause: 0
+  Pre-Sched SGPRs: 13
+  Pre-Sched VGPRs: 18
+  VALU: 57
+  SALU: 14
+  VMEM: 6
+  SMEM: 0
+  VOPD: 0
+  --- NIR Shader(s) (8924 bytes) ---
+=== Pipeline gqa_decode_attn | Executable 0: compute (subgroupSize=32) ===
+  Driver pipeline hash: 9357889459469934210
+  SGPRs: 108
+  VGPRs: 56
+  Spilled SGPRs: 0
+  Spilled VGPRs: 0
+  Code size: 7612
+  LDS size: 8704
+  Scratch size: 0
+  Subgroups per SIMD: 18
+  Combined inputs: 0
+  Combined outputs: 0
+  Hash: 2322996671
+  Instructions: 1355
+  Copies: 95
+  Branches: 36
+  Latency: 4951
+  Inverse Throughput: 767
+  VMEM Clause: 20
+  SMEM Clause: 0
+  Pre-Sched SGPRs: 25
+  Pre-Sched VGPRs: 36
+  VALU: 892
+  SALU: 156
+  VMEM: 25
+  SMEM: 0
+  VOPD: 0
+  --- NIR Shader(s) (111083 bytes) ---
+========================================================================
+Benchmark Summary: ALL PASSED (0 failure(s))
+========================================================================

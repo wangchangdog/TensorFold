@@ -1,0 +1,33 @@
+{
+  "name": "health-after-cancel",
+  "path": "/health",
+  "request": null,
+  "raw_request": null,
+  "status": 200,
+  "headers": {
+    "Content-Type": "application/json",
+    "Content-Length": "350",
+    "Access-Control-Allow-Origin": "*",
+    "Connection": "close"
+  },
+  "response": {
+    "status": "ok",
+    "engine": "tensorfold-vulkan_tf",
+    "version": "0.1.0",
+    "device": "AMD Custom Zen 2 (Oberon) (RADV GFX1013)",
+    "arch": "inkling2_loop",
+    "chat_style": "inkling2",
+    "wmma": false,
+    "uma": true,
+    "ray_query": true,
+    "vision": false,
+    "speculative": false,
+    "prefix_cache": true,
+    "paged_kv": false,
+    "qk4_packed": true,
+    "tfq3": false,
+    "model": "ps5-vulkan-tf",
+    "max_context": 512
+  },
+  "elapsed_seconds": 0.09325047899983474
+}

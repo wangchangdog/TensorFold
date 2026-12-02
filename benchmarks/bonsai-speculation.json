@@ -1,0 +1,358 @@
+{
+  "engine_source_commit": "5c26d6c",
+  "binary_sha256": "60520ffaf91c323ebd6bb95c4a7c70b84b8b4de0596cb8e9ac85703d45f4ff6d",
+  "model_sha256": "9032fe8fd4583c1d47dc0a5aada1d3c5b4ffc74f0d3b99d0db4016c9bca1e70d",
+  "repetitions": 3,
+  "temperature": 0,
+  "max_context": 512,
+  "draft_manifest": "benchmarks/draft-manifest.json",
+  "raw_directory": "benchmarks/raw/20261202-speculation-comparison",
+  "samples": [
+    {
+      "case": "math",
+      "variant": "normal",
+      "rep": 1,
+      "raw_directory": "math-normal-r1",
+      "output_sha256": "07db09ee4b4afb8c372b3500938c7029e76be5f1957a20c03b519a503f3d471d",
+      "matches_normal": true,
+      "generated_tokens": 48,
+      "decode_tokens_per_second": 20.8,
+      "decode_ms": 2259.6,
+      "speculative": null
+    },
+    {
+      "case": "math",
+      "variant": "dflash2",
+      "rep": 1,
+      "raw_directory": "math-dflash2-r1",
+      "output_sha256": "07db09ee4b4afb8c372b3500938c7029e76be5f1957a20c03b519a503f3d471d",
+      "matches_normal": true,
+      "generated_tokens": 48,
+      "decode_tokens_per_second": 23.7,
+      "decode_ms": 1982.8,
+      "speculative": {
+        "tokens_per_round": 4.9,
+        "accept_percent": 69.6,
+        "rounds": 10,
+        "accepted": 39,
+        "proposed": 56
+      }
+    },
+    {
+      "case": "math",
+      "variant": "dspark",
+      "rep": 1,
+      "raw_directory": "math-dspark-r1",
+      "output_sha256": "07db09ee4b4afb8c372b3500938c7029e76be5f1957a20c03b519a503f3d471d",
+      "matches_normal": true,
+      "generated_tokens": 48,
+      "decode_tokens_per_second": 26.7,
+      "decode_ms": 1758.4,
+      "speculative": {
+        "tokens_per_round": 4.08,
+        "accept_percent": 90.2,
+        "rounds": 12,
+        "accepted": 37,
+        "proposed": 41
+      }
+    },
+    {
+      "case": "math",
+      "variant": "dspark",
+      "rep": 2,
+      "raw_directory": "math-dspark-r2",
+      "output_sha256": "07db09ee4b4afb8c372b3500938c7029e76be5f1957a20c03b519a503f3d471d",
+      "matches_normal": true,
+      "generated_tokens": 48,
+      "decode_tokens_per_second": 26.7,
+      "decode_ms": 1759.1,
+      "speculative": {
+        "tokens_per_round": 4.08,
+        "accept_percent": 90.2,
+        "rounds": 12,
+        "accepted": 37,
+        "proposed": 41
+      }
+    },
+    {
+      "case": "math",
+      "variant": "dflash2",
+      "rep": 2,
+      "raw_directory": "math-dflash2-r2",
+      "output_sha256": "07db09ee4b4afb8c372b3500938c7029e76be5f1957a20c03b519a503f3d471d",
+      "matches_normal": true,
+      "generated_tokens": 48,
+      "decode_tokens_per_second": 23.7,
+      "decode_ms": 1986.4,
+      "speculative": {
+        "tokens_per_round": 4.9,
+        "accept_percent": 69.6,
+        "rounds": 10,
+        "accepted": 39,
+        "proposed": 56
+      }
+    },
+    {
+      "case": "math",
+      "variant": "normal",
+      "rep": 2,
+      "raw_directory": "math-normal-r2",
+      "output_sha256": "07db09ee4b4afb8c372b3500938c7029e76be5f1957a20c03b519a503f3d471d",
+      "matches_normal": true,
+      "generated_tokens": 48,
+      "decode_tokens_per_second": 20.8,
+      "decode_ms": 2256.7,
+      "speculative": null
+    },
+    {
+      "case": "math",
+      "variant": "normal",
+      "rep": 3,
+      "raw_directory": "math-normal-r3",
+      "output_sha256": "07db09ee4b4afb8c372b3500938c7029e76be5f1957a20c03b519a503f3d471d",
+      "matches_normal": true,
+      "generated_tokens": 48,
+      "decode_tokens_per_second": 20.8,
+      "decode_ms": 2256.3,
+      "speculative": null
+    },
+    {
+      "case": "math",
+      "variant": "dflash2",
+      "rep": 3,
+      "raw_directory": "math-dflash2-r3",
+      "output_sha256": "07db09ee4b4afb8c372b3500938c7029e76be5f1957a20c03b519a503f3d471d",
+      "matches_normal": true,
+      "generated_tokens": 48,
+      "decode_tokens_per_second": 23.7,
+      "decode_ms": 1979.7,
+      "speculative": {
+        "tokens_per_round": 4.9,
+        "accept_percent": 69.6,
+        "rounds": 10,
+        "accepted": 39,
+        "proposed": 56
+      }
+    },
+    {
+      "case": "math",
+      "variant": "dspark",
+      "rep": 3,
+      "raw_directory": "math-dspark-r3",
+      "output_sha256": "07db09ee4b4afb8c372b3500938c7029e76be5f1957a20c03b519a503f3d471d",
+      "matches_normal": true,
+      "generated_tokens": 48,
+      "decode_tokens_per_second": 26.7,
+      "decode_ms": 1759.8,
+      "speculative": {
+        "tokens_per_round": 4.08,
+        "accept_percent": 90.2,
+        "rounds": 12,
+        "accepted": 37,
+        "proposed": 41
+      }
+    },
+    {
+      "case": "code",
+      "variant": "normal",
+      "rep": 1,
+      "raw_directory": "code-normal-r1",
+      "output_sha256": "d0e12a536dfece8fd9e10c1ad63f36604324cf80d83db65100b1bdaf5f575ca3",
+      "matches_normal": true,
+      "generated_tokens": 134,
+      "decode_tokens_per_second": 21.1,
+      "decode_ms": 6308.5,
+      "speculative": null
+    },
+    {
+      "case": "code",
+      "variant": "dflash2",
+      "rep": 1,
+      "raw_directory": "code-dflash2-r1",
+      "output_sha256": "d0e12a536dfece8fd9e10c1ad63f36604324cf80d83db65100b1bdaf5f575ca3",
+      "matches_normal": true,
+      "generated_tokens": 134,
+      "decode_tokens_per_second": 23.3,
+      "decode_ms": 5718.9,
+      "speculative": {
+        "tokens_per_round": 3.46,
+        "accept_percent": 86.5,
+        "rounds": 39,
+        "accepted": 96,
+        "proposed": 111
+      }
+    },
+    {
+      "case": "code",
+      "variant": "dspark",
+      "rep": 1,
+      "raw_directory": "code-dspark-r1",
+      "output_sha256": "d0e12a536dfece8fd9e10c1ad63f36604324cf80d83db65100b1bdaf5f575ca3",
+      "matches_normal": true,
+      "generated_tokens": 134,
+      "decode_tokens_per_second": 21.2,
+      "decode_ms": 6260.3,
+      "speculative": {
+        "tokens_per_round": 2.65,
+        "accept_percent": 73.7,
+        "rounds": 51,
+        "accepted": 84,
+        "proposed": 114
+      }
+    },
+    {
+      "case": "code",
+      "variant": "dspark",
+      "rep": 2,
+      "raw_directory": "code-dspark-r2",
+      "output_sha256": "d0e12a536dfece8fd9e10c1ad63f36604324cf80d83db65100b1bdaf5f575ca3",
+      "matches_normal": true,
+      "generated_tokens": 134,
+      "decode_tokens_per_second": 21.3,
+      "decode_ms": 6252.6,
+      "speculative": {
+        "tokens_per_round": 2.65,
+        "accept_percent": 73.7,
+        "rounds": 51,
+        "accepted": 84,
+        "proposed": 114
+      }
+    },
+    {
+      "case": "code",
+      "variant": "dflash2",
+      "rep": 2,
+      "raw_directory": "code-dflash2-r2",
+      "output_sha256": "d0e12a536dfece8fd9e10c1ad63f36604324cf80d83db65100b1bdaf5f575ca3",
+      "matches_normal": true,
+      "generated_tokens": 134,
+      "decode_tokens_per_second": 23.2,
+      "decode_ms": 5743.7,
+      "speculative": {
+        "tokens_per_round": 3.46,
+        "accept_percent": 86.5,
+        "rounds": 39,
+        "accepted": 96,
+        "proposed": 111
+      }
+    },
+    {
+      "case": "code",
+      "variant": "normal",
+      "rep": 2,
+      "raw_directory": "code-normal-r2",
+      "output_sha256": "d0e12a536dfece8fd9e10c1ad63f36604324cf80d83db65100b1bdaf5f575ca3",
+      "matches_normal": true,
+      "generated_tokens": 134,
+      "decode_tokens_per_second": 21.1,
+      "decode_ms": 6308.5,
+      "speculative": null
+    },
+    {
+      "case": "code",
+      "variant": "normal",
+      "rep": 3,
+      "raw_directory": "code-normal-r3",
+      "output_sha256": "d0e12a536dfece8fd9e10c1ad63f36604324cf80d83db65100b1bdaf5f575ca3",
+      "matches_normal": true,
+      "generated_tokens": 134,
+      "decode_tokens_per_second": 21.0,
+      "decode_ms": 6325.1,
+      "speculative": null
+    },
+    {
+      "case": "code",
+      "variant": "dflash2",
+      "rep": 3,
+      "raw_directory": "code-dflash2-r3",
+      "output_sha256": "d0e12a536dfece8fd9e10c1ad63f36604324cf80d83db65100b1bdaf5f575ca3",
+      "matches_normal": true,
+      "generated_tokens": 134,
+      "decode_tokens_per_second": 23.3,
+      "decode_ms": 5714.5,
+      "speculative": {
+        "tokens_per_round": 3.46,
+        "accept_percent": 86.5,
+        "rounds": 39,
+        "accepted": 96,
+        "proposed": 111
+      }
+    },
+    {
+      "case": "code",
+      "variant": "dspark",
+      "rep": 3,
+      "raw_directory": "code-dspark-r3",
+      "output_sha256": "d0e12a536dfece8fd9e10c1ad63f36604324cf80d83db65100b1bdaf5f575ca3",
+      "matches_normal": true,
+      "generated_tokens": 134,
+      "decode_tokens_per_second": 21.0,
+      "decode_ms": 6321.9,
+      "speculative": {
+        "tokens_per_round": 2.65,
+        "accept_percent": 73.7,
+        "rounds": 51,
+        "accepted": 84,
+        "proposed": 114
+      }
+    }
+  ],
+  "aggregates": [
+    {
+      "case": "math",
+      "variant": "normal",
+      "mean_decode_tokens_per_second": 20.8,
+      "speedup": 1.0,
+      "all_outputs_match": true
+    },
+    {
+      "case": "math",
+      "variant": "dflash2",
+      "mean_decode_tokens_per_second": 23.7,
+      "speedup": 1.1394230769230769,
+      "all_outputs_match": true
+    },
+    {
+      "case": "math",
+      "variant": "dspark",
+      "mean_decode_tokens_per_second": 26.7,
+      "speedup": 1.283653846153846,
+      "all_outputs_match": true
+    },
+    {
+      "case": "code",
+      "variant": "normal",
+      "mean_decode_tokens_per_second": 21.066666666666666,
+      "speedup": 1.0,
+      "all_outputs_match": true
+    },
+    {
+      "case": "code",
+      "variant": "dflash2",
+      "mean_decode_tokens_per_second": 23.266666666666666,
+      "speedup": 1.1044303797468353,
+      "all_outputs_match": true
+    },
+    {
+      "case": "code",
+      "variant": "dspark",
+      "mean_decode_tokens_per_second": 21.166666666666668,
+      "speedup": 1.004746835443038,
+      "all_outputs_match": true
+    }
+  ],
+  "profile": {
+    "dflash2": {
+      "steps": 10,
+      "mean_commit_and_draft_ms": 45.591,
+      "mean_target_verify_ms": 159.535,
+      "limitation": "First ten steps only; commit/absorb and draft combined; profiling run excluded from speed averages."
+    },
+    "dspark": {
+      "steps": 10,
+      "mean_commit_and_draft_ms": 26.993000000000002,
+      "mean_target_verify_ms": 115.986,
+      "limitation": "First ten steps only; commit/absorb and draft combined; profiling run excluded from speed averages."
+    }
+  }
+}

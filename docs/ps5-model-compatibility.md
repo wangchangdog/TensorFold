@@ -4,13 +4,17 @@
 
 小型モデルの前段検証では、公式Qwen2.5-1.5B-Instruct Q8_0がPS5実GPUで文章生成と正常終了に成功した。revisionは `91cad51170dc346986eccefdc2dd33a9da36ead9`、サイズ1,894,532,128 bytes、SHA-256は `d7efb072e7724d25048a4fda0a3e10b04bdef5d06b1403a1c93bd9f1240a63c8`。実行時は `qwen2_dense`、重み1,338.3 MiB、QK4化197 tensors、zero-copy 0 MiBと報告された。Q8_0を全層そのまま実行した結果として比較しない。
 
-この作業ツリー（`7d42a02b7e4a89bb0c8619c97e0444767fc799b5`）では、ローカルにある
+追加実装では、Bonsai step60のQ1_0/Q2_0を保持したまま実GPUで文章生成に成功した。6,646,124,160 bytesのGGUFに対し、raw expert import 5,159,780,352 bytes、全重み6,121,021,440 bytes。SHA-256は`9032fe8fd4583c1d47dc0a5aada1d3c5b4ffc74f0d3b99d0db4016c9bca1e70d`。32-token分割で4096-token Prefillと128 decodeが正常終了し、5,145-token資料からの情報抽出も正答した。各速度条件は1回であり、反復・8K以上・広い品質評価は継続中。
+
+以下の非対応表は**未変更の起点版**を調べた結果。追加実装のQ1/Q2はCPU復号だけでなく、GU/downのraw GPU演算とUMA importを含む。IQ系列、MXFP4、NVFP4は未対応のまま。
+
+未変更の起点（`7d42a02b7e4a89bb0c8619c97e0444767fc799b5`）では、ローカルにある
 Inkling-2-Mini の3本、およびPhase 6で指定された公開4候補の代表GGUFを TensorFold Vulkan で実行できる
 根拠はない。調査したファイルはいずれも
 `general.architecture=inkling2_loop` であり、TensorFold には48訪問の Inkling 専用ルーターが
 ある。しかし専門家テンソルに、同ルーターが入力として復号・QK4/QK3へ再パックできない
 `Q1_0`、`Q2_0`、`IQ*`、`MXFP4`、`NVFP4` のいずれかが含まれる。したがって現状の実行可能性は **不可（実機未実行）**
-であり、PS5へ転送・ロードして確かめる段階には進まない。
+だった。Bonsaiについては必要な追加実装とGPU数値比較を行った後、転送・ロードへ進んだ。
 
 加えて、現行のInkling pack specは全24 layer・128 expertsをQK4/QK4_128へ展開する。公開4候補の
 GGUF directoryから読んだ固定形状にこの式を適用すると、量子化型をすべて受理できたとしても、

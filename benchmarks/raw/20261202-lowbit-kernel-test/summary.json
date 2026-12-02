@@ -1,0 +1,62 @@
+{
+  "command": [
+    "./vulkan_tf-lowbit-kernel",
+    "bench",
+    "--device",
+    "0"
+  ],
+  "returncode": 0,
+  "stop_reason": null,
+  "elapsed_seconds": 3.2167476310000893,
+  "sample_interval_seconds": 0.2,
+  "sample_count": 16,
+  "observed_process_peak_bytes": 215883776,
+  "minimum_system_available_bytes": 13894725632,
+  "baseline": {
+    "process": {
+      "VmRSS": 16908288,
+      "VmHWM": 16908288,
+      "VmSize": 23912448,
+      "VmSwap": 0
+    },
+    "system": {
+      "MemTotal": 15137718272,
+      "MemAvailable": 14048813056,
+      "SwapTotal": 7568617472,
+      "SwapFree": 7568617472
+    },
+    "drm": {
+      "/sys/class/drm/card0/device/mem_info_preempt_used": 0,
+      "/sys/class/drm/card0/device/mem_info_vram_used": 195186688,
+      "/sys/class/drm/card0/device/mem_info_vis_vram_used": 195186688,
+      "/sys/class/drm/card0/device/mem_info_vis_vram_total": 536870912,
+      "/sys/class/drm/card0/device/mem_info_gtt_used": 28565504,
+      "/sys/class/drm/card0/device/mem_info_vram_total": 536870912,
+      "/sys/class/drm/card0/device/mem_info_gtt_total": 7568859136
+    }
+  },
+  "final": {
+    "process": {
+      "VmRSS": 16924672,
+      "VmHWM": 16924672,
+      "VmSize": 23912448,
+      "VmSwap": 0
+    },
+    "system": {
+      "MemTotal": 15137718272,
+      "MemAvailable": 13983064064,
+      "SwapTotal": 7568617472,
+      "SwapFree": 7568617472
+    },
+    "drm": {
+      "/sys/class/drm/card0/device/mem_info_preempt_used": 0,
+      "/sys/class/drm/card0/device/mem_info_vram_used": 195186688,
+      "/sys/class/drm/card0/device/mem_info_vis_vram_used": 195186688,
+      "/sys/class/drm/card0/device/mem_info_vis_vram_total": 536870912,
+      "/sys/class/drm/card0/device/mem_info_gtt_used": 28565504,
+      "/sys/class/drm/card0/device/mem_info_vram_total": 536870912,
+      "/sys/class/drm/card0/device/mem_info_gtt_total": 7568859136
+    }
+  },
+  "limitation": "Sampled VmHWM/RSS and system DRM values; not per-process Vulkan heap usage."
+}

@@ -1,0 +1,8 @@
+<|message_model|><|content_thinking|>The user wants a Python function named add that returns a + b. Only output the code. I should provide just the code, no explanation. Need ensure final only code. Could include function definition. Need be careful: "Only output the code" means no prose. Final should contain code block maybe. They said only output the code, so likely just code without markdown? We can output a simple function. Need no extra text.
+
+Let's craft:
+def add(a, b):
+    return a + b
+
+That's it.<|end_message|><|message_model|><|content_text|>def add(a, b):
+    return a + b<|end_message|>

@@ -1,0 +1,7 @@
+case,variant,mean_decode_tokens_per_second,speedup,all_outputs_match
+math,normal,20.8,1.0,True
+math,dflash2,23.7,1.1394230769230769,True
+math,dspark,26.7,1.283653846153846,True
+code,normal,21.066666666666666,1.0,True
+code,dflash2,23.266666666666666,1.1044303797468353,True
+code,dspark,21.166666666666668,1.004746835443038,True

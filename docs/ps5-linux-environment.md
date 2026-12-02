@@ -43,3 +43,9 @@ scripts/probe-ps5-linux.sh ./ps5-probe-$(date +%Y%m%d-%H%M%S)
 - `vulkaninfo` の完全テキストを保存し、`vulkan_heap_budget_usage.txt` に `VK_EXT_memory_budget`、heap budget、heap usage の該当行を抽出する。数値がなければ `requires_vulkan_api_query`、コマンド失敗時は `unknown` とし、値を推測しない。`--json` は実装によって作業ディレクトリへ書き込むため使わない。
 - `vulkan_tf info` は選択デバイス、UMA判定、device-local/host-visible heap、最大単一割当、subgroup、WMMA、キューを表示する。lavapipe を避け、GPU名・vendor ID が AMD (`0x1002`) か確認する。
 - TensorFold の Linux ビルドは `.zig-version` の Zig 0.17.0 を使用する。ホストとPS5 LinuxのCPU機能が異なる可能性があるため、転送用は `-Dcpu=baseline` を候補とし、PS5実機で起動確認するまで適合と扱わない。
+
+## 配布元と関連上流
+
+実機の`mesa-vulkan-drivers`はUbuntuの`26.0.8-1ubuntu0.3`、source packageも`mesa`の同版だった。パッケージのcopyrightはMesa配布アーカイブを参照する。RADVは[Mesa上流](https://gitlab.freedesktop.org/mesa/mesa)に含まれる（[公式リポジトリ案内](https://docs.mesa3d.org/repository.html)）。今回の実測はこのUbuntuパッケージを使用し、PS5ネイティブ向けPS5_Vulkanのライブラリと混同しない。
+
+`/proc/version`は7.2.3、ビルド時刻2026-10-25 10:24:35 UTC、GCC 14.2.0、binutils 2.44。関連するPS5 kernelパッチの上流は[ps5-linux/ps5-linux-patches](https://github.com/ps5-linux/ps5-linux-patches)で、7.2.3の公開成果物がある。ただし実機のbuild参照から正確なパッチcommitまでは特定できず、公開版と同一と断定しない。実機の`~/ps5-linux-tools`のoriginは[ps5-linux/ps5-linux-tools](https://github.com/ps5-linux/ps5-linux-tools)。kernel/Mesa/toolsの更新やサービス設定の変更はしていない。

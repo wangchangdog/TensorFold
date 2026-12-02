@@ -1,0 +1,15 @@
+Inkling raw Q1/Q2 experts: 5159780352 bytes imported without a GPU copy; total weights: 6121021440 bytes; packed cache disabled
+DSPARK_PROF pos=28 commit_draft=26.98ms verify=130.88ms matched=4/4 kept=4/7 p0=1.000
+DSPARK_PROF pos=33 commit_draft=27.10ms verify=186.90ms matched=7/7 kept=7/7 p0=0.853
+DSPARK_PROF pos=41 commit_draft=27.16ms verify=75.21ms matched=1/1 kept=1/7 p0=0.999
+DSPARK_PROF pos=43 commit_draft=26.91ms verify=167.76ms matched=5/6 kept=6/7 p0=1.000
+DSPARK_PROF pos=49 commit_draft=27.12ms verify=130.75ms matched=4/4 kept=4/7 p0=0.969
+DSPARK_PROF pos=54 commit_draft=27.10ms verify=93.67ms matched=2/2 kept=2/7 p0=1.000
+DSPARK_PROF pos=57 commit_draft=26.95ms verify=112.20ms matched=2/3 kept=3/7 p0=0.996
+DSPARK_PROF pos=60 commit_draft=26.97ms verify=93.71ms matched=2/2 kept=2/7 p0=1.000
+DSPARK_PROF pos=63 commit_draft=26.87ms verify=93.63ms matched=1/2 kept=2/7 p0=1.000
+DSPARK_PROF pos=65 commit_draft=26.77ms verify=75.15ms matched=1/1 kept=1/7 p0=0.992
+==========
+Device: AMD Custom Zen 2 (Oberon) (RADV GFX1013) (arch=inkling2_loop, wmma=false, uma=true, tfq3=false, cache_hit=false, dspark=true, dspark_cache_hit=true, dspark_load=698 ms, weights=6202.5 MiB)
+Load: 6779 ms | Prompt: 28 tok (46.3 tok/s, 604.2 ms) | Decode: 48 tok (26.6 tok/s, 1764.4 ms)
+DSpark: avg_accept=4.08, accept_rate=90.2%, steps=12 (accepted=37/41, draft_depth=7)

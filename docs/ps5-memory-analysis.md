@@ -10,7 +10,17 @@ TensorFoldはUMA=true、external host memory import対応、最大単一割当4 
 
 この初期budgetでは約13.64 GiBのQK4重みをdevice-localへ常駐させる計画は成立しない。低ビット保持経路やhost importの検証が必要になる。OS・Mesa・起動設定は変更していない。
 
-## 分けて記録する数値
+## Bonsaiの低ビット保持の初回実測
+
+追加実装ではQ1/Q2 expertを18-byteブロックのまま保持し、テンソル単位に整列したhost領域をimportした。raw expertは4.81 GiB、全重みは5.70 GiBで、QK4全量化の約13.64 GiBを避けた。通常dense tensorは既存の再パックを使い、この経路では.vktfを読み書きしない。
+
+512文脈の短い生成で、観測したプロセスRSS/HWM最大は5,620,252,672 bytes（5.23 GiB）、最小MemAvailableは7,208,316,928 bytes（6.71 GiB）。DRMのシステム全体で観測した最大VRAM usedは528,138,240 bytes、GTT usedは6,815,772,672 bytes。VmSwapは0。終了後はDRM使用量が開始値へ戻った。200ms間隔の観測であり、全割当の厳密なピークやVulkanプロセス別heap usageとは呼ばない。
+
+1024トークンの一括PrefillはGPUリングtimeoutで停止した。MemAvailableは約6.6 GiBを保っていたが、これだけでGPUメモリの余裕を保証しない。カーネルログにring timeoutとreset成功があり、VM fault/OOMは見当たらなかった。低ビットGEMV経路に限り、1回の送信を32トークンへ分割し、128〜4096の全段階と5,145-tokenの文章生成が成功した。OSのwatchdogやTTM/GTT設定は変更していない。
+
+分割版の4096-token試験では、観測RSS/HWM最大5,562,314,752 bytes、最小MemAvailable 7,659,421,696 bytes、DRM GTT used最大6,259,281,920 bytes。scratchの実効rowsも32となり、既定chunkの短い試験よりGTT使用量が減った。別のllama.cpp試験ではMemAvailableが5.38 GiBあっても、4K・ubatch 512でGPU submissionのメモリ不足となった。システム空きメモリをGPUの確保可能量と同一視しない実例である。
+
+## 数値の区別
 
 1. `MemTotal` と swap はOS全体の余力であり、Vulkanが確保できる量ではない。
 2. DRMの `mem_info_vram_*` と `mem_info_gtt_*` はamdgpu側の観測である。UMAではVRAM/GTTの解釈を離散GPUと混同しない。
@@ -33,3 +43,5 @@ TensorFoldはUMA=true、external host memory import対応、最大単一割当4 
 4. 同じモデルで文脈のみを増やし、失敗時は出力、最大到達token、各heapのbudget/usageを残す。
 
 PS5LMの2026-11-29の「Vulkan空き約11.0 GiB」は別アプリ起動ログであり、TensorFoldの予算、使用量、KV伸長時ピークの根拠にはしない。
+
+Draftの追加重みはDFlash2 407.3 MiB、DSpark 365.0 MiB。初回変換を含む全プロセスRSS/HWM観測は6.74 GB / 6.36 GBとなり、warm実行より増えた。非device-localなhost importも含むため、RSSだけでGPU常駐量を表さない。数値と生ログは`ps5-benchmark.md`の投機的生成節を参照。

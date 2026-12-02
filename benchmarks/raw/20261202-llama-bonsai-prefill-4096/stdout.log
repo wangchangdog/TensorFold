@@ -1,0 +1,38 @@
+[New LWP 43534]
+[New LWP 43533]
+[New LWP 43532]
+[New LWP 43531]
+[New LWP 43530]
+[New LWP 43529]
+[New LWP 43528]
+[New LWP 43527]
+[New LWP 43526]
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/usr/lib/x86_64-linux-gnu/libthread_db.so.1".
+__syscall_cancel_arch () at ../sysdeps/unix/sysv/linux/x86_64/syscall_cancel.S:56
+#0  __syscall_cancel_arch () at ../sysdeps/unix/sysv/linux/x86_64/syscall_cancel.S:56
+56	in ../sysdeps/unix/sysv/linux/x86_64/syscall_cancel.S
+#1  0x000075c317ca039c in __internal_syscall_cancel (a1=<optimized out>, a2=<optimized out>, a3=<optimized out>, a4=<optimized out>, a5=0, a6=0, nr=61) at ./nptl/cancellation.c:49
+#2  __syscall_cancel (a1=<optimized out>, a2=<optimized out>, a3=<optimized out>, a4=<optimized out>, a5=a5@entry=0, a6=a6@entry=0, nr=61) at ./nptl/cancellation.c:75
+75	in ./nptl/cancellation.c
+#3  0x000075c317d1cacf in __GI___wait4 (pid=<optimized out>, stat_loc=<optimized out>, options=<optimized out>, usage=<optimized out>) at ../sysdeps/unix/sysv/linux/wait4.c:30
+#4  0x000075c317f4288b in ggml_print_backtrace () from /home/coro/tensorfold-runs/run-273IyOuf/llama-b12921/llama-b12921/libggml-base.so.1
+#5  0x000075c317f5933f in ggml_uncaught_exception() () from /home/coro/tensorfold-runs/run-273IyOuf/llama-b12921/llama-b12921/libggml-base.so.1
+#6  0x000075c3180c364a in ?? () from /usr/lib/x86_64-linux-gnu/libstdc++.so.6
+#7  0x000075c3180abc6c in std::terminate() () from /usr/lib/x86_64-linux-gnu/libstdc++.so.6
+#8  0x000075c3180abc86 in ?? () from /usr/lib/x86_64-linux-gnu/libstdc++.so.6
+#9  0x000075c313e28743 in vk_queue_handle_synchronized::submit(vk::ArrayProxy<vk::SubmitInfo const>, vk::Fence) [clone .cold] () from /home/coro/tensorfold-runs/run-273IyOuf/llama-b12921/llama-b12921/libggml-vulkan.so
+#10 0x000075c313e7c482 in ggml_vk_submit(std::shared_ptr<vk_context_struct>&, vk::Fence) () from /home/coro/tensorfold-runs/run-273IyOuf/llama-b12921/llama-b12921/libggml-vulkan.so
+#11 0x000075c313e7d3dc in ggml_vk_synchronize(ggml_backend_vk_context*) () from /home/coro/tensorfold-runs/run-273IyOuf/llama-b12921/llama-b12921/libggml-vulkan.so
+#12 0x000075c313e7ef04 in ggml_backend_vk_synchronize(ggml_backend*) () from /home/coro/tensorfold-runs/run-273IyOuf/llama-b12921/llama-b12921/libggml-vulkan.so
+#13 0x000075c317f5fe80 in ggml_backend_sched_copy_input(ggml_backend_sched*, ggml_backend_sched_split*, ggml_tensor*) () from /home/coro/tensorfold-runs/run-273IyOuf/llama-b12921/llama-b12921/libggml-base.so.1
+#14 0x000075c317f669f0 in ggml_backend_sched_graph_compute_async () from /home/coro/tensorfold-runs/run-273IyOuf/llama-b12921/llama-b12921/libggml-base.so.1
+#15 0x000075c3172924db in llama_context::graph_compute(ggml_cgraph*, bool) () from /home/coro/tensorfold-runs/run-273IyOuf/llama-b12921/llama-b12921/libllama.so.1
+#16 0x000075c317294a8c in llama_context::process_ubatch(llama_ubatch const&, llm_graph_type, llama_memory_context_i*, ggml_status&) () from /home/coro/tensorfold-runs/run-273IyOuf/llama-b12921/llama-b12921/libllama.so.1
+#17 0x000075c31729fb74 in llama_context::decode(llama_batch_ext const&) () from /home/coro/tensorfold-runs/run-273IyOuf/llama-b12921/llama-b12921/libllama.so.1
+#18 0x000075c31834eecf in test_prompt(llama_context*, int, int, int) () from /home/coro/tensorfold-runs/run-273IyOuf/llama-b12921/llama-b12921/libllama-bench-impl.so
+#19 0x000075c31835a446 in llama_bench(int, char**) () from /home/coro/tensorfold-runs/run-273IyOuf/llama-b12921/llama-b12921/libllama-bench-impl.so
+#20 0x000075c317c2a601 in __libc_start_call_main (main=main@entry=0x608aab570260 <main>, argc=argc@entry=17, argv=argv@entry=0x7ffc1e6986f8) at ../sysdeps/nptl/libc_start_call_main.h:59
+#21 0x000075c317c2a718 in __libc_start_main_impl (main=0x608aab570260 <main>, argc=17, argv=0x7ffc1e6986f8, init=<optimized out>, fini=<optimized out>, rtld_fini=<optimized out>, stack_end=0x7ffc1e6986e8) at ../csu/libc-start.c:360
+#22 0x0000608aab570295 in _start ()
+[Inferior 1 (process 43525) detached]

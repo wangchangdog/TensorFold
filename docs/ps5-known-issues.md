@@ -36,10 +36,16 @@ Issue #5777と#5778は確認時点でopen。PR #5836もopenで、KV容量を要�
 
 [上流PR #5836](https://github.com/ashhart/TensorFold/pull/5836)
 
+CLIのInkling書式では、`--think`なしを文字列`none`としていた。一方、Bonsai固定revisionの`tokenizer.chat_template`はその選択肢を数値`0`へ変換する。上流確認head `da397fddfb615ad9d9cfa941a2ae87a35d909cec`でも未修正だったため、CLI側を`0`へ合わせた。期待文字列のRED/GREENと実機再生成で確認。日本語例は「ありがとう、今日はとても助かった。」となったが、2件ともthinking区間自体は残った。書式一致と「思考を完全に出さない」ことは区別し、後者の成功は主張しない。
+
 ## 低ビットモデル
 
-調べた6〜8GB級GGUFには未対応の量子化型があり、現在のQK4への再パックでは重量行列だけで約13.64 GiBと見積もられる。初期実機device-local heap budgetは約4.89 GiBだった。型のデコードだけでなく、低ビット重みを保持してGPU実行する経路が主要課題になる。詳細は `ps5-model-compatibility.md` に記録した。
+未変更版のQK4全量化は約13.64 GiB必要だった。Q1/Q2のCPU復号、raw GPU expert演算、UMA host importを追加し、Bonsai step60の短い文章生成に成功した。全重み5.70 GiB、decode約21 tok/s。IQ系列など他形式の対応は含めない。
+
+1024 tokensの一括Prefillでは`ring gfx_0.0.0 timeout`とRADV `SubmitFailed`が発生した。GPU負荷を停止し、後続の2048/4096を中止した。1送信32 tokensへ分割後、128〜4096の各条件と5,145-token文章の情報抽出に成功した。失敗ログも`benchmarks/raw/20261202-bonsai-context-1024/`へ保持した。
+
+llama.cppの同一Bonsaiは128〜2048の測定に成功したが、既定ubatch 512の4KでGPUメモリ不足となった。プロセス終了後にdisplay-managerとgnome-shellの稼働、およびGPU演算テスト0 failuresを確認した。小さいバッチの比較は別条件として扱う。
 
 ## 残る実機検証
 
-実GPU Computeの `bench --device 0` は0 failuresで成功し、小型Qwen2.5-1.5Bの短いgreedy生成も正常終了した。Inkling、長文での品質・安定性、メモリピーク、llama.cpp比較、DFlash2/DSpark、API機能は未完了。モデルベンチマークの実測件数は `benchmarks/results.json` を参照する。
+実GPU Compute、低ビットBonsaiの4K合成入力と5,145-tokenの情報抽出、QwenとBonsaiのllama.cpp初回比較は取得した。8,546-token入力も正常終了したが、最終回答前に生成上限へ達した。DFlash2/DSparkは通常生成と同一結果で動作し、APIの基本会話・SSE・キャンセルを確認した。長文の品質、通常ベンチマークの追加反復、prefix再利用は検証を継続する。メモリはサンプル観測であり、全フェーズの厳密なピークは未検証。Bonsaiの日本語は短い例でも不自然さが残る。

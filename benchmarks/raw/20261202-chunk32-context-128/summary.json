@@ -1,0 +1,69 @@
+{
+  "command": [
+    "./vulkan_tf-lowbit-chunk32",
+    "model-bench",
+    "models/bonsai_6g1-step60.gguf",
+    "--prompt-len",
+    "128",
+    "--tokens",
+    "128",
+    "--warmup",
+    "8",
+    "--device",
+    "0"
+  ],
+  "returncode": 0,
+  "stop_reason": null,
+  "elapsed_seconds": 18.293928640000104,
+  "sample_interval_seconds": 0.2,
+  "sample_count": 91,
+  "observed_process_peak_bytes": 5562322944,
+  "minimum_system_available_bytes": 7613243392,
+  "baseline": {
+    "process": {
+      "VmRSS": 16957440,
+      "VmHWM": 16957440,
+      "VmSize": 22867968,
+      "VmSwap": 0
+    },
+    "system": {
+      "MemTotal": 15137718272,
+      "MemAvailable": 14032887808,
+      "SwapTotal": 7568617472,
+      "SwapFree": 7568359424
+    },
+    "drm": {
+      "/sys/class/drm/card0/device/mem_info_preempt_used": 0,
+      "/sys/class/drm/card0/device/mem_info_vram_used": 195186688,
+      "/sys/class/drm/card0/device/mem_info_vis_vram_used": 195186688,
+      "/sys/class/drm/card0/device/mem_info_vis_vram_total": 536870912,
+      "/sys/class/drm/card0/device/mem_info_gtt_used": 28565504,
+      "/sys/class/drm/card0/device/mem_info_vram_total": 536870912,
+      "/sys/class/drm/card0/device/mem_info_gtt_total": 7568859136
+    }
+  },
+  "final": {
+    "process": {
+      "VmRSS": 16973824,
+      "VmHWM": 16973824,
+      "VmSize": 23916544,
+      "VmSwap": 0
+    },
+    "system": {
+      "MemTotal": 15137718272,
+      "MemAvailable": 14091169792,
+      "SwapTotal": 7568617472,
+      "SwapFree": 7568171008
+    },
+    "drm": {
+      "/sys/class/drm/card0/device/mem_info_preempt_used": 0,
+      "/sys/class/drm/card0/device/mem_info_vram_used": 195186688,
+      "/sys/class/drm/card0/device/mem_info_vis_vram_used": 195186688,
+      "/sys/class/drm/card0/device/mem_info_vis_vram_total": 536870912,
+      "/sys/class/drm/card0/device/mem_info_gtt_used": 28565504,
+      "/sys/class/drm/card0/device/mem_info_vram_total": 536870912,
+      "/sys/class/drm/card0/device/mem_info_gtt_total": 7568859136
+    }
+  },
+  "limitation": "Sampled VmHWM/RSS and system DRM values; not per-process Vulkan heap usage."
+}

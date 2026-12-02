@@ -1,0 +1,11 @@
+engine,quantization,test,prompt_depth,tokens_per_second,repetitions
+llama.cpp b12921,Q8_0,prefill,128,2121.064635,3
+llama.cpp b12921,Q8_0,prefill,512,2988.25057,3
+llama.cpp b12921,Q8_0,prefill,1024,2922.852645,3
+llama.cpp b12921,Q8_0,prefill,2048,2808.076499,3
+llama.cpp b12921,Q8_0,prefill,4096,2584.920081,3
+llama.cpp b12921,Q8_0,decode,128,180.114517,3
+llama.cpp b12921,Q8_0,decode,512,173.557737,3
+llama.cpp b12921,Q8_0,decode,1024,172.59848,3
+llama.cpp b12921,Q8_0,decode,2048,166.072847,3
+llama.cpp b12921,Q8_0,decode,4096,159.786763,3

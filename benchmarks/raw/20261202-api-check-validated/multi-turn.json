@@ -1,0 +1,65 @@
+{
+  "name": "multi-turn",
+  "path": "/v1/chat/completions",
+  "request": {
+    "model": "ps5-vulkan-tf",
+    "messages": [
+      {
+        "role": "system",
+        "content": "Answer concisely."
+      },
+      {
+        "role": "user",
+        "content": "What is 12 multiplied by 13? Answer with the number only."
+      },
+      {
+        "role": "assistant",
+        "content": "156"
+      },
+      {
+        "role": "user",
+        "content": "Add one to that answer. Reply with the number only."
+      }
+    ],
+    "max_tokens": 192,
+    "temperature": 0,
+    "reasoning_effort": "none"
+  },
+  "raw_request": null,
+  "status": 200,
+  "headers": {
+    "Content-Type": "application/json",
+    "Content-Length": "611",
+    "Access-Control-Allow-Origin": "*",
+    "Connection": "close"
+  },
+  "response": {
+    "id": "vulkan_tf",
+    "object": "chat.completion",
+    "model": "ps5-vulkan-tf",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "157",
+          "reasoning_content": "The user asks: \"What is 12 multiplied by 13? Answer with the number only.\" Then \"Add one to that answer. Reply with the number only.\"\n\n12*13 = 156. Add one = 157. Need answer with number only. Final should be just 157."
+        },
+        "finish_reason": "stop"
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 56,
+      "completion_tokens": 70,
+      "total_tokens": 126,
+      "cached_tokens": 0,
+      "rounds": 70,
+      "drafts_accepted": 0,
+      "drafts_proposed": 0,
+      "prefill_ms": 1158.09,
+      "decode_ms": 3297.18,
+      "tok_per_sec": 20.9
+    }
+  },
+  "elapsed_seconds": 4.455833754000196
+}

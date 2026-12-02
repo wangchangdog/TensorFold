@@ -1,0 +1,10 @@
+
+Dec 02 18:57:06 d03d6d001640 kernel: amdgpu 0000:20:00.0: Dumping IP State
+Dec 02 18:57:06 d03d6d001640 kernel: amdgpu 0000:20:00.0: Dumping IP State Completed
+Dec 02 18:57:06 d03d6d001640 kernel: amdgpu 0000:20:00.0: [drm] AMDGPU device coredump file has been created
+Dec 02 18:57:06 d03d6d001640 kernel: amdgpu 0000:20:00.0: [drm] Check your /sys/class/drm/card0/device/devcoredump/data
+Dec 02 18:57:06 d03d6d001640 kernel: amdgpu 0000:20:00.0: ring gfx_0.0.0 timeout, signaled seq=31631, emitted seq=31632
+Dec 02 18:57:06 d03d6d001640 kernel: amdgpu 0000:20:00.0:  Process vulkan_tf-lowbi pid 15815 thread vulkan_tf-lowbi pid 15815
+Dec 02 18:57:06 d03d6d001640 kernel: amdgpu 0000:20:00.0: Starting gfx_0.0.0 ring reset
+Dec 02 18:57:06 d03d6d001640 kernel: amdgpu 0000:20:00.0: Ring gfx_0.0.0 reset succeeded
+Dec 02 18:57:06 d03d6d001640 kernel: amdgpu 0000:20:00.0: [drm] device wedged, but no recovery needed

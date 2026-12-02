@@ -1,0 +1,90 @@
+[
+  {
+    "name": "health",
+    "status": 200,
+    "elapsed_seconds": 0.001603880999937246
+  },
+  {
+    "name": "models",
+    "status": 200,
+    "elapsed_seconds": 0.0002772289999484201
+  },
+  {
+    "name": "invalid-json",
+    "status": 400,
+    "elapsed_seconds": 0.00021966799977235496
+  },
+  {
+    "name": "empty-messages",
+    "status": 400,
+    "elapsed_seconds": 0.00020080900048924377
+  },
+  {
+    "name": "wrong-messages-type",
+    "status": 400,
+    "elapsed_seconds": 0.00019699499989656033
+  },
+  {
+    "name": "wrong-message-type",
+    "status": 400,
+    "elapsed_seconds": 0.00019634499949461315
+  },
+  {
+    "name": "math",
+    "status": 200,
+    "elapsed_seconds": 3.0364188559997274
+  },
+  {
+    "name": "math-repeat",
+    "status": 200,
+    "elapsed_seconds": 3.0253432649997194
+  },
+  {
+    "name": "multi-turn",
+    "status": 200,
+    "elapsed_seconds": 4.455833754000196
+  },
+  {
+    "name": "stream",
+    "status": 200,
+    "first_token_seconds": 0.5181243180004458,
+    "elapsed_seconds": 3.2486632769996504
+  },
+  {
+    "name": "system-japanese",
+    "status": 200,
+    "elapsed_seconds": 9.875378433999686
+  },
+  {
+    "name": "tools",
+    "status": 200,
+    "elapsed_seconds": 11.732624952000151
+  },
+  {
+    "name": "cancel-stream",
+    "status": 200,
+    "cancelled_after_first_token": true,
+    "first_token_seconds": 0.6581755029992564,
+    "elapsed_seconds": 0.658233318999919
+  },
+  {
+    "name": "health-after-cancel",
+    "status": 200,
+    "elapsed_seconds": 0.09385367699997005
+  },
+  {
+    "name": "prefix-first",
+    "status": 200,
+    "elapsed_seconds": 16.20925365899984
+  },
+  {
+    "name": "prefix-repeat",
+    "status": 200,
+    "elapsed_seconds": 16.21123600900046
+  },
+  {
+    "name": "system-japanese-short",
+    "status": 200,
+    "elapsed_seconds": 6.197945912999785
+  }
+]

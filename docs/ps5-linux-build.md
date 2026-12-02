@@ -1,6 +1,6 @@
 # PS5 Linux向けビルド
 
-2026-12-02に上流 `7d42a02b7e4a89bb0c8619c97e0444767fc799b5` を取得し、`feature/ps5-linux-vulkan` を作成した。エンジンのソースは未変更である。
+2026-12-02に上流 `7d42a02b7e4a89bb0c8619c97e0444767fc799b5` を取得し、`feature/ps5-linux-vulkan` を作成した。初回は未変更版を検証し、その後にQ1/Q2低ビット経路を追加した。
 
 ## ビルド結果
 
@@ -12,7 +12,9 @@ ZIG=/path/to/zig-0.17.0/zig scripts/build-ps5-linux.sh
 
 出力は `engines/vulkan_tf/zig-out/bin/vulkan_tf` と `engines/vulkan_tf/zig-out/lib/libvulkantf.so`。実行ファイルはLinux x86-64 ELF、動的ローダーは `/lib64/ld-linux-x86-64.so.2`、確認した最大要求glibcシンボル版は2.28だった。PS5のglibc 2.43で起動・実GPU演算を確認した。
 
-今回の実行ファイルSHA-256は `7f4efa45d6f5326ceef89557c8ca21d39c60ae6b3ce97a681cbb21b80d760589`、共有ライブラリは `7290be5fb917bad2936797747aa9bbfdeb941759f5ffd0d9ae9574c02313d21a`。
+初回の実行ファイルSHA-256は `7f4efa45d6f5326ceef89557c8ca21d39c60ae6b3ce97a681cbb21b80d760589`、共有ライブラリは `7290be5fb917bad2936797747aa9bbfdeb941759f5ffd0d9ae9574c02313d21a`。
+
+低ビットQ1/Q2と32-token Prefill分割を追加した版もLinux x86-64の6/6ステップが成功した。実機候補`vulkan_tf-lowbit-chunk32`のSHA-256は`52ede52e19c0a8a997f2e27efa52505bae06045af062ac9c5d3886c53428ce24`。初回成功版を上書きせず、専用run内の別名で配置している。
 
 ## ホストでの確認
 
@@ -22,6 +24,8 @@ ZIG=/path/to/zig-0.17.0/zig scripts/build-ps5-linux.sh
 - Linux x86-64 DebugテストはQEMUでSIGSEGV。ネイティブARM64 LinuxのDebug版と、QEMU上のx86-64 ReleaseSafe版はともに185成功、1スキップ、0失敗。SIGSEGV後に残ったDebugテスト専用コンテナは停止した。
 
 ## 実機への配置
+
+追加実装後のMacホストテストは188成功、1スキップ、0失敗。Python unit-onlyも成功し、メモリ計測器の終了コード保持、timeout、出力先保護、proc単位変換の4テストも成功した。
 
 Linux起動後、信頼済みSSH設定とホスト別名を指定する。
 
@@ -37,4 +41,6 @@ scripts/deploy-ps5-linux.sh /path/to/ssh_config ps5-linux-coro
 
 ## 再開点
 
-環境プローブ、`info`、`bench`、小型Qwenの生成と4Kまでの合成入力測定は実機で完了した。次はllama.cppとの比較、低ビットInklingの実装・検証へ進む。小型モデルの成功をInklingの互換性や品質と混同しない。
+環境プローブ、小型Qwenとllama.cppの初回比較、Q1/Q2 GPU数値照合、Bonsaiの短い生成は完了した。低ビット版の4Kと8K超の入力、同モデル比較、DFlash2/DSpark、APIの実機試験へ進んだ。最新の達成範囲は`ps5-benchmark.md`と`ps5-known-issues.md`を参照。
+
+APIの空messages拒否を含むcommit `5c26d6c`の実行ファイルは`60520ffaf91c323ebd6bb95c4a7c70b84b8b4de0596cb8e9ac85703d45f4ff6d`。ホスト188成功/1スキップ、クロスビルド6/6成功、実機APIで不正JSON・空配列・型違反の400を確認した。

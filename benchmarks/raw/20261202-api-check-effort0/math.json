@@ -1,0 +1,57 @@
+{
+  "name": "math",
+  "path": "/v1/chat/completions",
+  "request": {
+    "model": "ps5-vulkan-tf",
+    "messages": [
+      {
+        "role": "system",
+        "content": "Answer concisely."
+      },
+      {
+        "role": "user",
+        "content": "What is 12 multiplied by 13? Answer with the number only."
+      }
+    ],
+    "max_tokens": 192,
+    "temperature": 0,
+    "reasoning_effort": "none"
+  },
+  "raw_request": null,
+  "status": 200,
+  "headers": {
+    "Content-Type": "application/json",
+    "Content-Length": "489",
+    "Access-Control-Allow-Origin": "*",
+    "Connection": "close"
+  },
+  "response": {
+    "id": "vulkan_tf",
+    "object": "chat.completion",
+    "model": "ps5-vulkan-tf",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "156",
+          "reasoning_content": "The user asks for 12 multiplied by 13. 12*13 = 12*10 + 12*3 = 120 + 36 = 156. They want the number only."
+        },
+        "finish_reason": "stop"
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 36,
+      "completion_tokens": 48,
+      "total_tokens": 84,
+      "cached_tokens": 0,
+      "rounds": 48,
+      "drafts_accepted": 0,
+      "drafts_proposed": 0,
+      "prefill_ms": 765.85,
+      "decode_ms": 2241.13,
+      "tok_per_sec": 21.0
+    }
+  },
+  "elapsed_seconds": 3.0075457189996087
+}

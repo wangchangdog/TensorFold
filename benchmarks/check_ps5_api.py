@@ -113,7 +113,8 @@ def main():
     request("health-after-cancel", "/health")
     if args.extended:
         long_text = "Use these records to answer the final question.\n" + "The sky is blue and the grass is green.\n" * 50
-        long_messages = [{"role": "user", "content": long_text + "What is 12 multiplied by 13? Give only the number."}]
+        long_messages = [{"role": "system", "content": long_text},
+                         {"role": "user", "content": "What is 12 multiplied by 13? Give only the number."}]
         request("prefix-first", "/v1/chat/completions", body=chat(long_messages, max_tokens=96))
         request("prefix-repeat", "/v1/chat/completions", body=chat(long_messages, max_tokens=96))
         request("system-japanese-short", "/v1/chat/completions", body=chat([

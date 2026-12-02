@@ -1,0 +1,77 @@
+{
+  "name": "tools",
+  "path": "/v1/chat/completions",
+  "request": {
+    "model": "ps5-vulkan-tf",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Call the add tool with a=12 and b=13. Do not calculate it yourself."
+      }
+    ],
+    "max_tokens": 192,
+    "temperature": 0,
+    "reasoning_effort": "none",
+    "tools": [
+      {
+        "type": "function",
+        "function": {
+          "name": "add",
+          "description": "Add two integers.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "a": {
+                "type": "integer"
+              },
+              "b": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "a",
+              "b"
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "raw_request": null,
+  "status": 200,
+  "headers": {
+    "Content-Type": "application/json",
+    "Content-Length": "1033",
+    "Access-Control-Allow-Origin": "*",
+    "Connection": "close"
+  },
+  "response": {
+    "id": "vulkan_tf",
+    "object": "chat.completion",
+    "model": "ps5-vulkan-tf",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "I’ll call the `add` tool with `a=12` and `b=13`.",
+          "reasoning_content": "The user asks to call the add tool with a=12 and b=13. I need to use the tool. The tool is available as a function. I should call it. Since I have the tool in my context, I can invoke it. The result will be returned. Then I should answer.\n\nLet's call the add tool.The user wants me to call the add tool with a=12 and b=13. I need to invoke the tool. The tool is available as a function. I should call it. Since I have the tool in my context, I can invoke it. The result will be returned. Then I should answer.\n\nLet's call the add tool.The user wants me to call the add tool with a=12 and b="
+        },
+        "finish_reason": "length"
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 130,
+      "completion_tokens": 192,
+      "total_tokens": 322,
+      "cached_tokens": 0,
+      "rounds": 192,
+      "drafts_accepted": 0,
+      "drafts_proposed": 0,
+      "prefill_ms": 2705.36,
+      "decode_ms": 8958.34,
+      "tok_per_sec": 21.3
+    }
+  },
+  "elapsed_seconds": 11.664287335000154
+}

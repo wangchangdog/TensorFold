@@ -1,0 +1,57 @@
+{
+  "name": "system-japanese",
+  "path": "/v1/chat/completions",
+  "request": {
+    "model": "ps5-vulkan-tf",
+    "messages": [
+      {
+        "role": "system",
+        "content": "必ず日本語で、短い一文だけを回答してください。"
+      },
+      {
+        "role": "user",
+        "content": "Say thank you to a friend."
+      }
+    ],
+    "max_tokens": 192,
+    "temperature": 0,
+    "reasoning_effort": "none"
+  },
+  "raw_request": null,
+  "status": 200,
+  "headers": {
+    "Content-Type": "application/json",
+    "Content-Length": "1088",
+    "Access-Control-Allow-Origin": "*",
+    "Connection": "close"
+  },
+  "response": {
+    "id": "vulkan_tf",
+    "object": "chat.completion",
+    "model": "ps5-vulkan-tf",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "",
+          "reasoning_content": "The user asks: \"Say thank you to a friend.\" and the system says: \"必ず日本語で、短い一文だけを回答してください。\" meaning \"必ず日本語で、短い一文だけを回答してください\" = \"必ず日本語で、短い一文だけを回答してください\" = \"必ず日本語で、短い一文だけを回答してください\" = \"必ず日本語で、短い一文だけを回答してください\" = \"必ず日本語で、短い一文だけを回答してください\" = \"必ず日本語で、短い一文だけを回答してください\" = \"必ず日本語で、短い一文だけを回答してください\" = \"必ず日本語で、短い一文だけ"
+        },
+        "finish_reason": "length"
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 41,
+      "completion_tokens": 192,
+      "total_tokens": 233,
+      "cached_tokens": 0,
+      "rounds": 192,
+      "drafts_accepted": 0,
+      "drafts_proposed": 0,
+      "prefill_ms": 867.32,
+      "decode_ms": 8937.8,
+      "tok_per_sec": 21.4
+    }
+  },
+  "elapsed_seconds": 9.805735059999279
+}

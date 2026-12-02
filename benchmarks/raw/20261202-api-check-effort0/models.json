@@ -1,0 +1,27 @@
+{
+  "name": "models",
+  "path": "/v1/models",
+  "request": null,
+  "raw_request": null,
+  "status": 200,
+  "headers": {
+    "Content-Type": "application/json",
+    "Content-Length": "149",
+    "Access-Control-Allow-Origin": "*",
+    "Connection": "close"
+  },
+  "response": {
+    "object": "list",
+    "data": [
+      {
+        "id": "ps5-vulkan-tf",
+        "object": "model",
+        "owned_by": "tensorfold",
+        "arch": "inkling2_loop",
+        "context_length": 512,
+        "vision": false
+      }
+    ]
+  },
+  "elapsed_seconds": 0.00028103900058340514
+}

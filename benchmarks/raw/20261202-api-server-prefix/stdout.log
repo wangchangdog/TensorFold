@@ -1,0 +1,1 @@
+TensorFold vulkan_tf HTTP server listening on http://127.0.0.1:8080 (model=ps5-vulkan-tf, device=AMD Custom Zen 2 (Oberon) (RADV GFX1013), arch=inkling2_loop, wmma=false, uma=true, vision=false, spec=false, max_context=1024)

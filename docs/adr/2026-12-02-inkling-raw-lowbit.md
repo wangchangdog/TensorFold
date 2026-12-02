@@ -2,7 +2,7 @@
 
 - 作業日: 2026-12-02
 - 作業者: Codex実装・実機検証担当。CPU復号はgpt-5.6-terra / medium。
-- 状態: GPU単体・Bonsaiの512文脈で文章生成済み。長文の検証を継続中。
+- 状態: GPU単体、4K合成入力、5,145-tokenの文章からの情報抽出に成功。
 
 ## 背景
 
@@ -18,13 +18,13 @@ raw expertを従来のpack specから除き、通常のdense tensorは既存経�
 
 ## 検証と影響
 
-Q1/Q2の実形状H=2304、I=1152、2 rows、top-k 8で、CPU binary64参照とGPUのGU/SiTU/down/weighted combineを照合した。Q1の最大絶対誤差はGU 1.63e-7、down 5.30e-8、Q2はGU 3.73e-7、down 1.01e-7。NaN/Infなし。既存演算も失敗ゼロ。host testsは187 pass、1 skip。統合後Qwenのgreedy本文も既存版と一致した。
+Q1/Q2の実形状H=2304、I=1152、2 rows、top-k 8で、CPU binary64参照とGPUのGU/SiTU/down/weighted combineを照合した。Q1の最大絶対誤差はGU 1.63e-7、down 5.30e-8、Q2はGU 3.73e-7、down 1.01e-7。NaN/Infなし。既存演算も失敗ゼロ。chunk分割テストを含むhost testsは188 pass、1 skip。統合後Qwenのgreedy本文も既存版と一致した。
 
 影響はGGUF/DSparkのCPU復号、Inklingの重み所有権とdispatch、低ビットGPUカーネルと実機テストに限定する。OS・起動設定・カーネル・Mesaは変更しない。成功済みバイナリを保持し、別名の候補で検証する。
 
 Bonsai step60（SHA-256 `9032fe8fd4583c1d47dc0a5aada1d3c5b4ffc74f0d3b99d0db4016c9bca1e70d`）は、raw expert 5,159,780,352 bytes、全重み6,121,021,440 bytesで実機文章生成に成功した。初回load 9,410ms、prompt 19 tokens / 45.0 tok/s、decode 60 tokens / 21.0 tok/s。最終回答はHello。生成にはthinking区間と制御トークンも含む。観測RSS/HWM最大5,620,252,672 bytes、最小MemAvailable 7,208,316,928 bytesで、正常終了後にDRMメモリは開始値へ戻った。
 
-最初にchunk=64を指定した試行は既存の設定検証で`InvalidPrefillChunkRows`となり、モデルロード前に終了した。許容値は2048/4096/8192だったため、既定2048へ戻して成功した。設定の許容値自体は変更していない。後続の1024-token試験でGPUリングtimeoutを確認したため、raw expertの実行経路に限り実効chunkを32に制限した。短い19-tokenプロンプトは旧chunk版と生成本文が一致し、128-tokenの分割Prefillも正常終了した。4Kまでの試験を継続する。
+最初にchunk=64を指定した試行は既存の設定検証で`InvalidPrefillChunkRows`となり、モデルロード前に終了した。許容値は2048/4096/8192だったため、既定2048へ戻して成功した。設定の許容値自体は変更していない。後続の1024-token試験でGPUリングtimeoutを確認したため、raw expertの実行経路に限り実効chunkを32に制限した。短い19-tokenプロンプトは旧chunk版と生成本文が一致し、128-tokenの分割Prefillも正常終了した。その後128/512/1024/2048/4096の各Prefillと128 decode、および5,145-tokenの情報抽出が成功した。
 
 ## 制限
 

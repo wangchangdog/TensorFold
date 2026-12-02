@@ -1,0 +1,75 @@
+{
+  "command": [
+    "./llama-b12921/llama-b12921/llama-bench",
+    "-m",
+    "models/bonsai_6g1-step60.gguf",
+    "-r",
+    "3",
+    "-ngl",
+    "99",
+    "-dev",
+    "Vulkan0",
+    "-fa",
+    "on",
+    "-o",
+    "json",
+    "-p",
+    "1024",
+    "-n",
+    "0"
+  ],
+  "returncode": 0,
+  "stop_reason": null,
+  "elapsed_seconds": 16.686025956999856,
+  "sample_interval_seconds": 0.2,
+  "sample_count": 83,
+  "observed_process_peak_bytes": 240271360,
+  "minimum_system_available_bytes": 6475956224,
+  "baseline": {
+    "process": {
+      "VmRSS": 16945152,
+      "VmHWM": 16945152,
+      "VmSize": 23920640,
+      "VmSwap": 0
+    },
+    "system": {
+      "MemTotal": 15137718272,
+      "MemAvailable": 14141644800,
+      "SwapTotal": 7568617472,
+      "SwapFree": 7568199680
+    },
+    "drm": {
+      "/sys/class/drm/card0/device/mem_info_preempt_used": 0,
+      "/sys/class/drm/card0/device/mem_info_vram_used": 195186688,
+      "/sys/class/drm/card0/device/mem_info_vis_vram_used": 195186688,
+      "/sys/class/drm/card0/device/mem_info_vis_vram_total": 536870912,
+      "/sys/class/drm/card0/device/mem_info_gtt_used": 28565504,
+      "/sys/class/drm/card0/device/mem_info_vram_total": 536870912,
+      "/sys/class/drm/card0/device/mem_info_gtt_total": 7568859136
+    }
+  },
+  "final": {
+    "process": {
+      "VmRSS": 16961536,
+      "VmHWM": 16961536,
+      "VmSize": 23916544,
+      "VmSwap": 0
+    },
+    "system": {
+      "MemTotal": 15137718272,
+      "MemAvailable": 14147629056,
+      "SwapTotal": 7568617472,
+      "SwapFree": 7568199680
+    },
+    "drm": {
+      "/sys/class/drm/card0/device/mem_info_preempt_used": 0,
+      "/sys/class/drm/card0/device/mem_info_vram_used": 195186688,
+      "/sys/class/drm/card0/device/mem_info_vis_vram_used": 195186688,
+      "/sys/class/drm/card0/device/mem_info_vis_vram_total": 536870912,
+      "/sys/class/drm/card0/device/mem_info_gtt_used": 28565504,
+      "/sys/class/drm/card0/device/mem_info_vram_total": 536870912,
+      "/sys/class/drm/card0/device/mem_info_gtt_total": 7568859136
+    }
+  },
+  "limitation": "Sampled VmHWM/RSS and system DRM values; not per-process Vulkan heap usage."
+}

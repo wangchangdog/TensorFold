@@ -1,0 +1,89 @@
+{
+  "revision": "94f53ed83ad5366976e982b7633bfe2c64b51b3c",
+  "sha256": "9032fe8fd4583c1d47dc0a5aada1d3c5b4ffc74f0d3b99d0db4016c9bca1e70d",
+  "model_size_bytes": 6646124160,
+  "binary_sha256": "8f94577c82a63064c8e51b7d2e7e459e83713b646e5204e194df210919bb2e35",
+  "raw_expert_import_bytes": 5159780352,
+  "total_weight_bytes": 6121021440,
+  "load_ms": 9410,
+  "prompt_tokens": 19,
+  "prefill_tokens_per_second": 45.0,
+  "decode_tokens": 60,
+  "decode_tokens_per_second": 21.0,
+  "measurement": {
+    "command": [
+      "./vulkan_tf-lowbit",
+      "generate",
+      "models/bonsai_6g1-step60.gguf",
+      "--prompt",
+      "Say hello in one short sentence.",
+      "--max-tokens",
+      "64",
+      "--max-context",
+      "512",
+      "--temp",
+      "0",
+      "--device",
+      "0"
+    ],
+    "returncode": 0,
+    "stop_reason": null,
+    "elapsed_seconds": 13.068178851000084,
+    "sample_interval_seconds": 0.2,
+    "sample_count": 65,
+    "observed_process_peak_bytes": 5620252672,
+    "minimum_system_available_bytes": 7208316928,
+    "baseline": {
+      "process": {
+        "VmRSS": 16908288,
+        "VmHWM": 16908288,
+        "VmSize": 23920640,
+        "VmSwap": 0
+      },
+      "system": {
+        "MemTotal": 15137718272,
+        "MemAvailable": 14030581760,
+        "SwapTotal": 7568617472,
+        "SwapFree": 7568617472
+      },
+      "drm": {
+        "/sys/class/drm/card0/device/mem_info_preempt_used": 0,
+        "/sys/class/drm/card0/device/mem_info_vram_used": 195186688,
+        "/sys/class/drm/card0/device/mem_info_vis_vram_used": 195186688,
+        "/sys/class/drm/card0/device/mem_info_vis_vram_total": 536870912,
+        "/sys/class/drm/card0/device/mem_info_gtt_used": 28565504,
+        "/sys/class/drm/card0/device/mem_info_vram_total": 536870912,
+        "/sys/class/drm/card0/device/mem_info_gtt_total": 7568859136
+      }
+    },
+    "final": {
+      "process": {
+        "VmRSS": 16924672,
+        "VmHWM": 16924672,
+        "VmSize": 23916544,
+        "VmSwap": 0
+      },
+      "system": {
+        "MemTotal": 15137718272,
+        "MemAvailable": 14114451456,
+        "SwapTotal": 7568617472,
+        "SwapFree": 7568617472
+      },
+      "drm": {
+        "/sys/class/drm/card0/device/mem_info_preempt_used": 0,
+        "/sys/class/drm/card0/device/mem_info_vram_used": 195186688,
+        "/sys/class/drm/card0/device/mem_info_vis_vram_used": 195186688,
+        "/sys/class/drm/card0/device/mem_info_vis_vram_total": 536870912,
+        "/sys/class/drm/card0/device/mem_info_gtt_used": 28565504,
+        "/sys/class/drm/card0/device/mem_info_vram_total": 536870912,
+        "/sys/class/drm/card0/device/mem_info_gtt_total": 7568859136
+      }
+    },
+    "limitation": "Sampled VmHWM/RSS and system DRM values; not per-process Vulkan heap usage."
+  },
+  "raw_dir": "benchmarks/raw/20261202-bonsai-default-chunk",
+  "limitations": [
+    "Single short prompt, thinking and control tokens included",
+    "Historical initial result: single-submission 1024-token prefill failed; later chunk32 trials passed 4096 and 5145-token retrieval. See bonsai-quality.json and results.json."
+  ]
+}

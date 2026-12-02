@@ -1,0 +1,26 @@
+{
+  "name": "wrong-messages-type",
+  "path": "/v1/chat/completions",
+  "request": {
+    "model": "ps5-vulkan-tf",
+    "messages": "hello",
+    "max_tokens": 192,
+    "temperature": 0,
+    "reasoning_effort": "none"
+  },
+  "raw_request": null,
+  "status": 400,
+  "headers": {
+    "Content-Type": "application/json",
+    "Content-Length": "80",
+    "Access-Control-Allow-Origin": "*",
+    "Connection": "close"
+  },
+  "response": {
+    "error": {
+      "message": "messages must be an array",
+      "type": "invalid_request_error"
+    }
+  },
+  "elapsed_seconds": 0.00019699499989656033
+}

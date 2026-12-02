@@ -1,0 +1,26 @@
+{
+  "name": "empty-messages",
+  "path": "/v1/chat/completions",
+  "request": {
+    "model": "ps5-vulkan-tf",
+    "messages": [],
+    "max_tokens": 192,
+    "temperature": 0,
+    "reasoning_effort": "none"
+  },
+  "raw_request": null,
+  "status": 400,
+  "headers": {
+    "Content-Type": "application/json",
+    "Content-Length": "81",
+    "Access-Control-Allow-Origin": "*",
+    "Connection": "close"
+  },
+  "response": {
+    "error": {
+      "message": "messages must not be empty",
+      "type": "invalid_request_error"
+    }
+  },
+  "elapsed_seconds": 0.00020080900048924377
+}
